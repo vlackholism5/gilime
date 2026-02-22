@@ -24,7 +24,7 @@
 
     const options = Object.assign({
       collapsedVisible: 64,      // px
-      halfRatio: 0.45,           // viewport ratio (visible height)
+      halfRatio: 0.58,           // viewport ratio (visible height)
       fullRatio: 0.78,           // viewport ratio (visible height)
       velocityThreshold: 0.45    // px/ms
     }, opts || {});
