@@ -1,0 +1,51 @@
+/* 04_shell_overlays.css */
+.g-topbar{
+  position:absolute;
+  left: var(--s-16);
+  right: var(--s-16);
+  top: var(--s-16);
+  z-index: var(--z-overlay);
+  display:flex;
+  gap: var(--s-12);
+  align-items:center;
+}
+
+.g-searchbar{
+  flex:1;
+  height: 48px;
+  border-radius: 24px;
+  background: var(--g-white);
+  border: 1px solid var(--g-border);
+  box-shadow: var(--g-shadow);
+  display:flex;
+  align-items:center;
+  padding: 0 var(--s-16);
+}
+
+/* 
+ * [G1-HOME-STABILITY] Phase 3: Overlay Locks 
+ * LOCK-OV-03: Overlay Scroll & Interaction Lock
+ */
+
+body.is-overlay-open {
+  overflow: hidden; /* Lock body scroll */
+}
+
+.g-search-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000; /* Above map and sheet */
+  background: var(--g-white);
+  overflow-y: auto;
+  /* display is managed by JS (flex/none) */
+}
+
+/* Block bottom sheet interactions when overlay is open */
+body.is-overlay-open .g-home-bottom-sheet {
+  pointer-events: none;
+}
+
+/* Ensure overlay itself remains interactive */
+.g-search-overlay {
+  pointer-events: auto;
+}

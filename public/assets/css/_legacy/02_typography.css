@@ -1,0 +1,38 @@
+/* 02_typography.css */
+/* ==========================================
+   GILIME TYPOGRAPHY SYSTEM (LOCK)
+   ========================================== */
+
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css");
+
+:root {
+  --g-font-family: "Pretendard Variable", "Pretendard", "Noto Sans KR",
+    "Apple SD Gothic Neo", "Malgun Gothic",
+    system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --g-line-height: 1.55;
+}
+
+/* Base */
+body {
+  font-family: var(--g-font-family);
+  line-height: var(--g-line-height);
+}
+
+/* Display */
+.text-display { font-size: 28px; font-weight: 700; }
+
+/* Title */
+.text-title { font-size: 20px; font-weight: 600; }
+
+/* Section */
+.text-section { font-size: 18px; font-weight: 600; }
+
+/* Body */
+.text-body { font-size: 16px; font-weight: 400; }
+
+/* Secondary */
+.text-secondary { font-size: 14px; font-weight: 400; }
+
+/* Caption */
+.text-caption { font-size: 12px; font-weight: 500; }

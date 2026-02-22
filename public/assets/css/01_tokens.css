@@ -1,0 +1,106 @@
+/* public/assets/css/01_tokens.css */
+
+:root {
+  /* brand */
+  --g-lime: #66d400;
+
+  /* base colors */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --text: #111827;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+
+  /* shadows */
+  --shadow-1: 0 6px 18px rgba(0,0,0,0.08);
+
+  /* z-index */
+  --z-map: 1;
+  --z-overlays: 10;
+  --z-fab: 15;         /* for floating controls (naver-like) */
+  --z-sheet: 20;
+  --z-modal: 30;
+
+  /* bottom sheet detents (used in calc()) */
+  --sheet-collapsed: 72px; /* 확인 필요: 최종 iOS safe-area 기준값은 WORK에서 조정 */
+
+  /* radius tokens */
+  --r-2: 2px;
+  --r-10: 10px;
+  --r-14: 14px;
+  --r-pill: 999px;
+
+  /* spacing tokens (minimal set used by home adapter/shell) */
+  --s-2: 2px;
+  --s-6: 6px;
+  --s-8: 8px;
+  --s-10: 10px;
+  --s-12: 12px;
+  --s-14: 14px;
+  --s-16: 16px;
+
+  /* aliases for compatibility (avoid touching many legacy selectors) */
+  --g-white: var(--bg);
+  --g-border: var(--line);
+  --g-shadow: var(--shadow-1);
+
+  /* opacity surfaces (used by adapters; keep rgba centralized here) */
+  --surface-opaque: rgba(255,255,255,0.96);
+  --surface-opaque-80: rgba(255,255,255,0.80);
+
+  /* neutral tints */
+  --tint-ink-04: rgba(17,24,39,0.04);
+  --tint-ink-08: rgba(17,24,39,0.08);
+
+  /* line variants */
+  --line-soft: rgba(229,231,235,0.70);
+
+  /* lime feedback */
+  --lime-ring: 0 0 0 2px rgba(102,212,0,0.18);
+  --lime-border-soft: rgba(102,212,0,0.55);
+  --lime-surface-soft: rgba(102,212,0,0.11);
+
+  /* slate alias used in some inline styles (JS) */
+  --g-slate-200: #e2e8f0;
+}
+
+/* ---- ADD: missing tokens for shell/adapters (v1.0) ---- */
+
+/* spacing */
+:root{
+  --s-16: 16px;
+}
+
+/* z layers (03_shell_map.css에서 참조) */
+:root{
+  --z-fab: 25; /* map 위, overlays 아래 정도 */
+}
+
+/* shared aliases (legacy naming compat) */
+:root{
+  --g-white: var(--surface);
+  --g-border: var(--line);
+  --g-shadow: var(--shadow-1);
+}
+
+/* bottom-sheet height token (fallback) */
+:root{
+  /* 확인 필요: collapsed 상태 목표 높이.
+     일단 FAB 위치 계산이 깨지지 않게 기본값 제공 */
+  --sheet-collapsed: 56px;
+}
+
+/* alpha surfaces / accents (08_adapter_home.css에서 rgba 제거용) */
+:root{
+  --surface-96: rgba(255,255,255,0.96);
+  --surface-80: rgba(255,255,255,0.80);
+
+  --slate-900-04: rgba(17,24,39,0.04);
+  --slate-900-08: rgba(17,24,39,0.08);
+
+  --lime-18: rgba(102,212,0,0.18);
+  --lime-55: rgba(102,212,0,0.55);
+  --lime-11: rgba(102,212,0,0.11);
+
+  --line-70: rgba(229,231,235,0.70);
+}

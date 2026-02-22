@@ -1,0 +1,565 @@
+/* 04_components.css — buttons/tables/cards/search-ui/admin */
+
+/* ==========================================
+   GILIME CORE COMPONENT RULES (LOCK)
+   ========================================== */
+
+/* Primary Button */
+.btn-primary {
+  background: var(--color-primary);
+  color: var(--g-white);
+  height: 48px;
+  border-radius: var(--radius-button);
+  border: none;
+}
+
+/* Chip */
+.chip {
+  border-radius: 16px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+
+/* Card */
+.card {
+  background: var(--color-surface);
+  border-radius: 16px;
+  padding: var(--space-16);
+}
+
+body.gilaime-app {
+  font-family: "Pretendard Variable", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: radial-gradient(1200px 500px at 20% -10%, #f1f9e8 0%, var(--gilaime-bg) 45%);
+  color: var(--gilaime-ink);
+  font-size: var(--g-fs-body);
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+}
+
+.g-topnav .nav-link {
+  border: 1px solid var(--gilaime-border);
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-weight: 600;
+  color: var(--g-blue-500);
+  background: var(--g-white);
+}
+.g-topnav .nav-link:hover {
+  background: #f8fafc;
+  border-color: var(--g-slate-300);
+}
+
+/* v1.8 QA: 페이지 제목·헬퍼 통일 */
+.g-page-head {
+  margin-bottom: var(--g-space-2);
+}
+.g-page-head h1, .g-page-head h2 {
+  margin-bottom: 0.35rem;
+  letter-spacing: -0.01em;
+  font-weight: 800;
+}
+.g-page-head h1 { font-size: var(--g-fs-page-title); }
+.g-page-head h2 { font-size: var(--g-fs-section-title); }
+.g-page-head .helper {
+  color: var(--gilaime-muted);
+  font-size: var(--g-fs-hint);
+}
+
+/* v1.8 QA: 제목+액션 버튼 행 (g-top와 구분) */
+.g-page-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: var(--g-space-2);
+}
+.g-page-header-row .g-page-head { margin-bottom: 0; }
+
+.g-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: var(--g-space-2);
+  padding: var(--g-space-1) 0;
+  border-bottom: 1px solid var(--gilaime-border);
+}
+
+/* v1.8: Admin 그룹 네비 (문서|운영|알림|감사) — 실무형 강화 */
+.g-admin-nav {
+  padding: var(--g-space-1) var(--g-space-2);
+  background: var(--g-white);
+  border: 1px solid var(--gilaime-border);
+  border-radius: 10px;
+  margin-bottom: var(--g-space-2);
+}
+.g-admin-nav a:not(.btn) {
+  font-weight: 600;
+  color: var(--g-blue-500);
+  padding: var(--g-space-0) var(--g-space-1);
+  border-radius: 6px;
+  text-decoration: none;
+}
+.g-admin-nav a:not(.btn):hover {
+  color: var(--g-blue-600);
+  background: var(--gilaime-hover);
+}
+.g-admin-nav .text-muted-g { color: var(--gilaime-muted); font-weight: 400; }
+.g-admin-nav-brand { font-weight: 700; }
+
+.g-card {
+  border: 1px solid var(--gilaime-border);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  margin-bottom: var(--g-space-3);
+}
+
+.g-table thead th {
+  background: linear-gradient(180deg, var(--gilaime-th-bg) 0%, var(--gilaime-th-bg-soft) 100%);
+  font-weight: 700;
+  border-bottom: 1px solid #dce5f0;
+  white-space: nowrap;
+}
+.g-table tbody tr:nth-child(even) { background: #fcfdff; }
+.g-table tbody tr:hover { background: var(--gilaime-hover); }
+.g-table th,
+.g-table td {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  vertical-align: middle;
+}
+.g-table td { word-break: keep-all; }
+
+/* dense row option for data-heavy pages */
+.g-table.g-table-dense th,
+.g-table.g-table-dense td {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.btn-gilaime-primary {
+  background: linear-gradient(180deg, #bef264 0%, var(--gilaime-lime) 100%);
+  border-color: #84cc16;
+  color: #1f2937;
+  font-weight: 700;
+}
+.btn-gilaime-primary:hover {
+  background: #84cc16;
+  border-color: #65a30d;
+  color: #111827;
+}
+.btn-gilaime-primary:focus-visible,
+.btn.btn-outline-secondary:focus-visible,
+a.nav-link:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #d9f99d;
+  outline-offset: 1px;
+}
+
+.badge-draft,
+.badge-g-draft { background: var(--g-slate-100); color: #475569; border: 1px solid var(--g-slate-300); }
+.badge-published,
+.badge-g-published { background: #ecfccb; color: #3f6212; border: 1px solid #bef264; }
+.badge-g-failed { background: var(--g-danger-soft); color: #991b1b; border: 1px solid #fca5a5; }
+.badge-g-pending { background: #fef9c3; color: #854d0e; border: 1px solid #fde68a; }
+.badge.pending { background: var(--g-white)4e5; color: var(--g-warn); border: 1px solid var(--g-warn-border); }
+.badge.approved { background: #e7f5e9; color: #1b7a3b; border: 1px solid #81c784; }
+.badge.rejected { background: #fee; color: var(--g-danger); border: 1px solid var(--g-danger-border); }
+.badge.HIGH { background: #e7f5e9; color: #1b7a3b; border: 1px solid #81c784; }
+.badge.MED { background: #e3f2fd; color: #1565c0; border: 1px solid #64b5f6; }
+.badge.LOW { background: var(--g-white)4e5; color: var(--g-warn); border: 1px solid var(--g-warn-border); }
+.badge.NONE { background: #f5f5f5; color: #757575; border: 1px solid #ccc; }
+
+.highlight { background: #fef3cd !important; }
+
+.kbd-help summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--g-slate-700);
+}
+.kbd-help .body {
+  margin-top: 0.5rem;
+  border-left: 4px solid var(--gilaime-lime);
+  padding-left: 0.75rem;
+  color: #475569;
+  font-size: 0.85rem;
+}
+
+.g-meta-grid {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 0.5rem 0.75rem;
+}
+
+.g-meta-key {
+  color: var(--gilaime-muted);
+  font-weight: 600;
+}
+
+.g-routes {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.g-pill {
+  display: inline-block;
+  border: 1px solid var(--gilaime-border);
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
+  background: var(--g-white);
+}
+
+.g-pre {
+  background: #fafafa;
+  border: 1px solid var(--gilaime-border);
+  border-radius: 12px;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+}
+
+.g-form-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* v1.8: Admin 파일 업로드 입력 (inline style 대체) */
+.g-form-file-input { max-width: 220px; }
+
+.text-muted-g { color: var(--gilaime-muted); }
+.g-text-body { font-size: var(--g-fs-body); }
+.g-text-hint { font-size: var(--g-fs-hint); color: var(--gilaime-muted); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+.g-max-760 { max-width: 760px; }
+.g-max-360 { max-width: 360px; }
+.g-nowrap { white-space: nowrap; }
+
+/* v1.8: 경로 타임라인·세그먼트 (네이버 지도 참조) */
+.g-route-timeline {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 8px;
+  margin: var(--g-space-2) 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--gilaime-border);
+}
+.g-route-segment {
+  height: 100%;
+  min-width: 8px;
+  border-radius: 2px;
+}
+.g-route-segment-bus { background: var(--g-blue-500); }
+.g-route-segment-walk { background: var(--g-slate-400); }
+.g-route-segment-shuttle { background: var(--gilaime-lime-700); }
+
+/* v1.8: 검색 탭·리스트 항목 (네이버 지도 참조) */
+.g-search-tab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--g-space-1);
+  padding: var(--g-space-1) 0;
+  margin-bottom: var(--g-space-2);
+}
+.g-search-result-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--g-space-2);
+  padding: var(--g-space-2);
+  margin-bottom: var(--g-space-2);
+  background: var(--g-white);
+  border: 1px solid var(--gilaime-border);
+  border-radius: 10px;
+  min-height: 44px;
+}
+.g-search-result-item:hover { background: var(--gilaime-hover); }
+.g-search-result-item .g-search-result-info { flex: 1; min-width: 0; }
+.g-search-result-item .g-search-result-action { flex-shrink: 0; }
+
+/* v1.8: 추천검색어 자동완성 드롭다운 */
+.g-autocomplete-wrap { position: relative; }
+.g-autocomplete-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  margin-top: 2px;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--g-white);
+  border: 1px solid var(--gilaime-border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  padding: var(--g-space-1) 0;
+}
+.g-autocomplete-dropdown[aria-hidden="true"] { display: none; }
+.g-autocomplete-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: var(--g-space-1) var(--g-space-2);
+  border: none;
+  background: transparent;
+  font-size: var(--g-fs-body);
+  color: var(--gilaime-ink);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.g-autocomplete-item:hover,
+.g-autocomplete-item:focus {
+  background: var(--gilaime-hover);
+  outline: none;
+}
+.g-autocomplete-item:first-child { border-radius: 0; }
+.g-autocomplete-item:last-child { border-radius: 0; }
+
+/* v1.8: 네이버 지도 그리드 적용 (NAVER_MAP_GRID_GUIDE) */
+.g-route-form .card-body { padding: var(--g-space-3); }
+.g-route-form .mb-3 { margin-bottom: var(--g-space-2) !important; }
+.g-route-form .card-body > *:last-child { margin-bottom: 0; }
+.g-route-result .card-body { padding: var(--g-space-3); }
+.g-route-result .g-search-tab { margin-bottom: var(--g-space-2); }
+/* 경로 카드: 카드 간격 --g-space-2 (NAVER_MAP_GRID_GUIDE 4.3) */
+.g-route-card {
+  padding-bottom: var(--g-space-2);
+  margin-bottom: var(--g-space-2);
+  border-bottom: 1px solid var(--gilaime-border);
+}
+.g-route-card:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+/* 지도 기반 길찾기 (UX_ROUTE_FINDER_MAP_BASED_v1) */
+.g-route-map-wrap {
+  position: relative;
+  border-radius: var(--g-space-2);
+  overflow: hidden;
+  border: 1px solid var(--gilaime-border);
+  background: var(--gilaime-bg);
+}
+.g-route-map {
+  width: 100%;
+  height: 320px;
+  min-height: 240px;
+}
+.g-route-map-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: var(--gilaime-lime);
+  font-size: var(--g-fs-hint);
+  color: var(--g-white);
+  font-weight: 700;
+}
+.g-route-map-loading .spinner-border {
+  width: 3rem;
+  height: 3rem;
+  border-width: 0.25em;
+  border-color: rgba(255,255,255,0.3);
+  border-right-color: var(--g-white);
+}
+
+/* 네이버 지도 길찾기 레퍼런스 기반 모바일 레이아웃 */
+.g-routefinder-page {
+  max-width: 620px;
+  margin: 0 auto;
+}
+.g-routefinder-page .g-page-head h1 {
+  font-size: clamp(1.7rem, 1.3rem + 1.1vw, 2.1rem);
+}
+.g-routefinder-page .g-route-form {
+  border-radius: 18px;
+}
+.g-routefinder-page .g-route-form .form-control {
+  border-radius: 12px;
+  min-height: 44px;
+}
+.g-route-map {
+  height: 380px;
+}
+.g-route-transport-mode {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+.g-mode-btn {
+  border: 1px solid var(--gilaime-border);
+  background: var(--g-white);
+  color: var(--g-slate-700);
+  border-radius: 999px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.g-mode-btn.active {
+  background: var(--g-blue-600);
+  border-color: var(--g-blue-600);
+  color: var(--g-white);
+  font-weight: 700;
+}
+.g-route-result-sheet {
+  border-radius: 20px;
+}
+.g-route-od-summary {
+  font-weight: 700;
+  color: var(--g-slate-900);
+  font-size: 0.95rem;
+}
+.g-route-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  color: var(--g-slate-700);
+}
+.g-search-tab-mobile {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+.g-route-filter-link {
+  display: inline-flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  color: var(--g-slate-500);
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0.35rem 0.2rem;
+  white-space: nowrap;
+}
+.g-route-filter-link.active {
+  color: var(--g-slate-900);
+  border-bottom-color: var(--g-slate-900);
+}
+.g-route-card-mobile {
+  border: 1px solid var(--gilaime-border);
+  border-radius: 14px;
+  padding: 0.85rem;
+  margin-bottom: 0.75rem;
+  background: var(--g-white);
+}
+.g-route-card-mobile:last-child {
+  margin-bottom: 0;
+}
+.g-route-time {
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.g-route-card-mobile .g-route-timeline {
+  margin: 0.45rem 0 0.6rem;
+}
+.g-route-card-actions .btn {
+  min-width: 88px;
+}
+.g-route-card-mobile.active {
+  border-color: var(--g-blue-500);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+.g-sheet-handle {
+  width: 52px;
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--g-slate-300);
+  display: block;
+  margin: 0 auto 0.6rem;
+}
+.g-sort-open-btn {
+  border: 0;
+  background: transparent;
+  color: var(--g-slate-700);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0;
+}
+.g-sort-open-btn:hover { text-decoration: underline; }
+
+/* 정렬 모달 */
+.g-sort-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 1100;
+}
+.g-sort-modal {
+  width: min(620px, 100%);
+  background: var(--g-white);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 26px rgba(15, 23, 42, 0.25);
+  max-height: 80vh;
+  overflow: auto;
+}
+.g-sort-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1rem 0.7rem;
+  border-bottom: 1px solid var(--gilaime-border);
+}
+.g-sort-modal-head h3 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+.g-sort-close-btn {
+  border: 0;
+  background: transparent;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: var(--g-slate-500);
+}
+.g-sort-modal-body {
+  padding: 0.5rem 0;
+}
+.g-sort-option {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid #eef2f7;
+  background: var(--g-white);
+  padding: 1rem;
+  font-size: 1.45rem;
+  color: var(--g-slate-900);
+}
+.g-sort-option.active {
+  color: var(--g-blue-600);
+  font-weight: 800;
+}
+.g-sort-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  font-size: 1.1rem;
+  color: var(--g-slate-700);
+}
+.g-sort-modal-foot {
+  padding: 0.8rem 1rem 1.1rem;
+  border-top: 1px solid var(--gilaime-border);
+}
+
+.g-route-result-sheet.is-collapsed .card-body > :not(.g-sheet-handle):not(h2):not(.g-route-od-summary):not(.g-route-meta-row) {
+  display: none;
+}
+.g-route-result-sheet.is-collapsed .card-body {
+  padding-bottom: 0.8rem;
+}

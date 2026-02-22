@@ -1,0 +1,17 @@
+/*
+ * [G1-HOME-STABILITY] Phase 1
+ * Leaflet Guard CSS
+ * Must be loaded after all other application CSS.
+ */
+
+.leaflet-container img,
+.leaflet-tile {
+  max-width: none !important;
+}
+
+/* Enable only if global box-sizing is proven to break Leaflet
+.leaflet-container,
+.leaflet-container * {
+  box-sizing: content-box;
+}
+*/
