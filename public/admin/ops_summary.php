@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../app/inc/auth/auth.php';
 require_once __DIR__ . '/../../app/inc/admin/admin_header.php';
+require_once __DIR__ . '/../../app/inc/design_system_css.php';
 require_admin();
 
 $pdo = pdo();
@@ -85,18 +86,7 @@ if ($routeStopCount !== null && $routeStopCount > 0) {
   } catch (Throwable $e) {
   }
 }
-?>
-<!doctype html>
-<html lang="ko">
-<head>
-  <meta charset="utf-8" />
-  <title>관리자 - 운영 요약</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="<?= APP_BASE ?>/public/assets/css/gilaime_ui.css" />
-</head>
-<body class="gilaime-app">
-  <main class="container-fluid py-4">
-  <?php render_admin_nav(); ?>
+
   <?php render_admin_header([
     ['label' => '문서 허브', 'url' => 'index.php'],
     ['label' => '운영 요약', 'url' => null],
@@ -109,7 +99,7 @@ if ($routeStopCount !== null && $routeStopCount > 0) {
     <div class="d-flex gap-2">
       <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>/alert_ops.php">알림 운영</a>
       <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>/alert_event_audit.php">알림 감사</a>
-      <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>/index.php">관리자 홈</a>
+      <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>/workflow.php">콘솔</a>
     </div>
   </div>
 

@@ -15,13 +15,19 @@ function render_admin_nav(): void {
   $adminBase = $base . '/admin';
   ?>
   <nav class="g-admin-nav d-flex flex-wrap align-items-center gap-2 mb-2" aria-label="관리자 메뉴">
-    <span class="g-admin-nav-brand text-muted-g small me-2">길라임 Admin</span>
+    <a href="<?= htmlspecialchars($adminBase . '/workflow.php', ENT_QUOTES, 'UTF-8') ?>" class="g-admin-nav-brand text-muted-g small me-2 text-decoration-none">길라임 Admin</a>
+    <span class="text-muted-g">|</span>
+    <a href="<?= htmlspecialchars($adminBase . '/workflow.php', ENT_QUOTES, 'UTF-8') ?>">콘솔</a>
     <span class="text-muted-g">|</span>
     <a href="<?= htmlspecialchars($adminBase . '/index.php', ENT_QUOTES, 'UTF-8') ?>">문서</a>
     <span class="text-muted-g">|</span>
     <a href="<?= htmlspecialchars($adminBase . '/ops_dashboard.php', ENT_QUOTES, 'UTF-8') ?>">운영</a>
     <span class="text-muted-g">|</span>
     <a href="<?= htmlspecialchars($adminBase . '/alert_ops.php', ENT_QUOTES, 'UTF-8') ?>">알림</a>
+    <span class="text-muted-g">|</span>
+    <a href="<?= htmlspecialchars($adminBase . '/issue_ops.php', ENT_QUOTES, 'UTF-8') ?>">이슈</a>
+    <span class="text-muted-g">|</span>
+    <a href="<?= htmlspecialchars($adminBase . '/notice_ops_console.php', ENT_QUOTES, 'UTF-8') ?>">공지</a>
     <span class="text-muted-g">|</span>
     <a href="<?= htmlspecialchars($adminBase . '/alias_audit.php', ENT_QUOTES, 'UTF-8') ?>">감사</a>
     <span class="text-muted-g">|</span>

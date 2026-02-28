@@ -6,6 +6,7 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/../../app/inc/auth/auth.php';
 require_once __DIR__ . '/../../app/inc/admin/admin_header.php';
+require_once __DIR__ . '/../../app/inc/design_system_css.php';
 require_admin();
 
 $base = defined('APP_BASE') ? APP_BASE : '';
@@ -16,7 +17,7 @@ $base = defined('APP_BASE') ? APP_BASE : '';
   <meta charset="utf-8" />
   <title>관리자 - 튜토리얼 테스트</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="<?= htmlspecialchars($base . '/public/assets/css/gilaime_ui.css', ENT_QUOTES, 'UTF-8') ?>" />
+  <?= design_system_css_links(false) ?>
 </head>
 <body class="gilaime-app">
   <main class="container-fluid py-4">

@@ -139,7 +139,7 @@ try {
     $todoItems[] = ['label' => '이슈 초안 ' . $stats['issues_draft'] . '건', 'url' => $adminBase . '/issue_ops.php?draft_only=1', 'emphasis' => false];
   }
   if ($stats['notices_draft'] > 0) {
-    $todoItems[] = ['label' => '공지 초안 ' . $stats['notices_draft'] . '건', 'url' => $adminBase . '/notice_ops.php?status=draft', 'emphasis' => false];
+    $todoItems[] = ['label' => '공지 초안 ' . $stats['notices_draft'] . '건', 'url' => $adminBase . '/notice_ops_console.php?status=draft', 'emphasis' => false];
   }
   if ($todoItems !== []):
   ?>
@@ -199,7 +199,7 @@ try {
           <p class="mb-1 small text-muted">공지/이벤트 · 이미지</p>
           <p class="g-console-stat mb-0">공지 발행 <?= $stats['notices_published'] ?>건 / 초안 <?= $stats['notices_draft'] ?>건</p>
           <p class="small mb-0"><strong>이슈 썸네일:</strong> 이슈 관리 &gt; 수정에서 이미지 업로드 또는 URL 입력 가능. 공지는 추후 지원 예정.</p>
-          <a class="btn btn-outline-secondary btn-sm mt-2" href="<?= h($adminBase) ?>/notice_ops.php">공지/이벤트</a>
+          <a class="btn btn-outline-secondary btn-sm mt-2" href="<?= h($adminBase) ?>/notice_ops_console.php">공지/이벤트</a>
         </div>
       </div>
     </div>
@@ -224,7 +224,7 @@ try {
         <div class="card-body">
           <h3 class="h6">공지 · 이벤트</h3>
           <p class="small text-muted mb-2">공지/이벤트 작성·수정·발행. 발행 시 유저 공지 페이지에 노출</p>
-          <a class="btn btn-gilaime-primary btn-sm" href="<?= h($adminBase) ?>/notice_ops.php">공지/이벤트 관리</a>
+          <a class="btn btn-gilaime-primary btn-sm" href="<?= h($adminBase) ?>/notice_ops_console.php">공지/이벤트 관리</a>
         </div>
       </div>
     </div>

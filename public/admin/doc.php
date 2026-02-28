@@ -26,8 +26,7 @@ set_exception_handler(function (Throwable $e) {
 require_once __DIR__ . '/../../app/inc/auth/auth.php';
 require_once __DIR__ . '/../../app/inc/lib/error_normalize.php';
 require_once __DIR__ . '/../../app/inc/admin/admin_header.php';
-require_admin();
-
+require_once __DIR__ . '/../../app/inc/design_system_css.php';
 $pdo = pdo();
 
 $id = (int)($_GET['id'] ?? 0);
@@ -333,6 +332,7 @@ function matchConfidenceLabel(?string $matchMethod): string {
 function normalizeStopNameDisplay(string $s): string {
   return trim(preg_replace('/\s+/', ' ', $s));
 }
+
 ?>
 <!doctype html>
 <html lang="ko">
@@ -340,7 +340,7 @@ function normalizeStopNameDisplay(string $s): string {
   <meta charset="utf-8" />
   <title>관리자 - 문서 파싱·노선 매칭 현황 (문서 #<?= (int)$id ?>)</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="<?= APP_BASE ?>/public/assets/css/gilaime_ui.css" />
+  <?= design_system_css_links(false) ?>
 </head>
 <body class="gilaime-app">
   <main class="container-fluid py-4">
@@ -586,7 +586,7 @@ function normalizeStopNameDisplay(string $s): string {
   <p class="mb-2">
     <a class="btn btn-outline-secondary btn-sm" href="<?= APP_BASE ?>/admin/route_review.php?source_doc_id=<?= (int)$id ?>&route_label=<?= urlencode($startRouteLabel) ?>&quick_mode=1&show_advanced=0">오늘 작업 시작</a>
     <a class="btn btn-outline-secondary btn-sm" href="<?= APP_BASE ?>/admin/route_review.php?source_doc_id=<?= (int)$id ?>&route_label=<?= urlencode($startRouteLabel) ?>&show_advanced=0">검수 화면 열기</a>
-    <a class="btn btn-outline-secondary btn-sm" target="_blank" href="<?= APP_BASE ?>/user/journey.php?route_label=<?= urlencode($startRouteLabel) ?>">사용자 경로안내 확인</a>
+    <a class="btn btn-outline-secondary btn-sm" target="_blank" href="<?= APP_BASE ?>/user/home.php?sheet=journey&doc_id=<?= (int)$id ?>&route_label=<?= urlencode($startRouteLabel) ?>">사용자 경로안내 확인</a>
     <span class="text-muted-g small ms-2">pending_risky 가장 많은 노선(<?= h($startRouteLabel) ?>)으로 이동</span>
     <span class="mx-2">|</span><a href="<?= APP_BASE ?>/admin/review_queue.php?only_risky=1">검수 대기열로 이동</a>
   </p>
@@ -744,9 +744,7 @@ function normalizeStopNameDisplay(string $s): string {
   <p class="text-muted-g small mt-3">
     파싱·매칭 현황 → 파싱/매칭 실행 → 최신 PARSE_MATCH 스냅샷 기준 노선 탐지 → 노선 검수 화면 진입
   </p>
-  </main>
-  <?php render_admin_tutorial_modal(); ?>
-
+  </ma
   <div id="g-loading-overlay" class="g-loading-overlay" hidden aria-live="polite">
     <div class="g-loading-spinner" aria-hidden="true"></div>
     <span id="g-loading-msg">처리 중...</span>

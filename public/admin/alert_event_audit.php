@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../app/inc/auth/auth.php';
 require_once __DIR__ . '/../../app/inc/admin/admin_header.php';
+require_once __DIR__ . '/../../app/inc/design_system_css.php';
 require_admin();
 
 $pdo = pdo();
@@ -69,7 +70,7 @@ function h(string $s): string {
   <meta charset="utf-8" />
   <title>관리자 - 알림 이벤트 감사</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="<?= APP_BASE ?>/public/assets/css/gilaime_ui.css" />
+  <?= design_system_css_links(false) ?>
 </head>
 <body class="gilaime-app">
   <main class="container-fluid py-4">

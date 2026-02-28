@@ -2,6 +2,8 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../app/inc/auth/auth.php';
 require_once __DIR__ . '/../../app/inc/admin/admin_header.php';
+require_once __DIR__ . '/../../app/inc/admin/state_transition.php';
+require_once __DIR__ . '/../../app/inc/design_system_css.php';
 require_admin();
 
 $pdo = pdo();
@@ -65,6 +67,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $allowPublish = true;
     }
     if ($allowPublish) {
+      try {
+        assertTransition('ingest_event', 'draft', 'published');
+      } catch (InvalidTransitionException $e) {
+        header('Location: ' . $base . '/alert_ops.php?flash=transition_denied&event_id=' . $publishEventId);
+        exit;
+      }
+      auditStatusChange('ingest_event', $publishEventId, 'draft', 'published', $currentUserId > 0 ? (string)$currentUserId : null, null);
       try {
         $stmt = $pdo->prepare("UPDATE app_alert_events SET published_at = NOW() WHERE id = :id AND published_at IS NULL");
         $stmt->execute([':id' => $publishEventId]);
@@ -226,6 +235,7 @@ $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $previewEvent = null;
 $previewTargetCnt = 0;
 $previewTargetList = [];
+$previewShuttleRoutes = [];
 if ($focusEventId > 0) {
   $stEv = $pdo->prepare("SELECT id, event_type, title, ref_type, ref_id, route_label, published_at FROM app_alert_events WHERE id = :id");
   $stEv->execute([':id' => $focusEventId]);
@@ -253,6 +263,19 @@ if ($focusEventId > 0) {
     $stList->execute([':tid' => $targetId, ':etype' => $eventType]);
     $previewTargetList = $stList->fetchAll(PDO::FETCH_ASSOC);
   }
+  // 연결된 임시셔틀 노선(읽기 전용 목록)
+  try {
+    $stSh = $pdo->prepare("
+      SELECT route_source, temp_route_id, source_doc_id, route_label, district_name, sort_order
+      FROM alert_event_shuttle_routes
+      WHERE alert_event_id = :eid
+      ORDER BY sort_order ASC, id ASC
+    ");
+    $stSh->execute([':eid' => $focusEventId]);
+    $previewShuttleRoutes = $stSh->fetchAll(PDO::FETCH_ASSOC) ?: [];
+  } catch (Throwable $e) {
+    $previewShuttleRoutes = [];
+  }
 }
 
 function h(string $s): string {
@@ -265,7 +288,7 @@ function h(string $s): string {
   <meta charset="utf-8" />
   <title>관리자 - 알림 운영</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="<?= APP_BASE ?>/public/assets/css/gilaime_ui.css" />
+  <?= design_system_css_links(false) ?>
 </head>
 <body class="gilaime-app">
   <main class="container-fluid py-4">
@@ -281,6 +304,8 @@ function h(string $s): string {
   </div>
   <div class="d-flex gap-2 mb-3">
     <a class="btn btn-outline-secondary btn-sm" href="<?= h($base) ?>/alert_event_audit.php">알림 감사</a>
+    <a class="btn btn-outline-secondary btn-sm" href="<?= h($base) ?>/ops_summary.php">운영 요약</a>
+    <a class="btn btn-outline-secondary btn-sm" href="<?= h($base) ?>/ops_control.php">운영 제어</a>
   </div>
   <details class="kbd-help mb-3">
     <summary>단축키 안내</summary>
@@ -351,6 +376,41 @@ function h(string $s): string {
     <?php endif; ?>
     </div>
   </div>
+  <?php if ($previewShuttleRoutes !== []): ?>
+  <!-- 이슈 연계 임시셔틀 노선 (읽기 전용 요약) -->
+  <div class="card g-card mb-4">
+    <div class="card-body">
+      <h3 class="h5">연결된 임시셔틀 노선</h3>
+      <p class="text-muted-g small mb-2">alert_event_id=<?= (int)$focusEventId ?> 에 연결된 임시셔틀/승인 셔틀 노선 목록입니다. (편집 기능은 후속 단계에서 추가 예정)</p>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle g-table g-table-dense mb-0">
+          <thead>
+          <tr>
+            <th class="mono g-nowrap">#</th>
+            <th class="g-nowrap">route_source</th>
+            <th class="g-nowrap">temp_route_id</th>
+            <th class="g-nowrap">source_doc_id</th>
+            <th class="g-nowrap">route_label</th>
+            <th class="g-nowrap">district_name</th>
+          </tr>
+          </thead>
+          <tbody>
+          <?php foreach ($previewShuttleRoutes as $idx => $sr): ?>
+            <tr>
+              <td class="mono g-nowrap"><?= (int)($sr['sort_order'] ?? $idx) ?></td>
+              <td class="g-nowrap"><?= h((string)($sr['route_source'] ?? '')) ?></td>
+              <td class="g-nowrap"><?= isset($sr['temp_route_id']) ? (int)$sr['temp_route_id'] : '' ?></td>
+              <td class="g-nowrap"><?= isset($sr['source_doc_id']) ? (int)$sr['source_doc_id'] : '' ?></td>
+              <td class="g-nowrap"><?= h((string)($sr['route_label'] ?? '')) ?></td>
+              <td class="g-nowrap"><?= h((string)($sr['district_name'] ?? '')) ?></td>
+            </tr>
+          <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <?php endif; ?>
   <?php endif; ?>
 
   <!-- 필터. v1.7-02: draft_only, published_only -->

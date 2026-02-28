@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/inc/auth/auth.php';
 require_once __DIR__ . '/../../app/inc/admin/admin_header.php';
+require_once __DIR__ . '/../../app/inc/design_system_css.php';
 require_admin();
 
 $pdo = pdo();
@@ -61,7 +62,7 @@ function h(string $s): string {
   <meta charset="utf-8" />
   <title>관리자 - 별칭 감사</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="<?= APP_BASE ?>/public/assets/css/gilaime_ui.css" />
+  <?= design_system_css_links(false) ?>
 </head>
 <body class="gilaime-app">
   <main class="container-fluid py-4">
@@ -74,6 +75,9 @@ function h(string $s): string {
   <div class="g-page-head">
     <h2 class="h3">별칭 감사</h2>
     <p class="helper mb-0">읽기 전용. 승인/승격은 노선 검수 화면에서만 수행합니다.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-outline-secondary btn-sm" href="<?= h(APP_BASE . '/admin/alert_event_audit.php') ?>">알림 감사</a>
   </div>
 
   <h3 class="h5 mb-2">별칭 이슈 (차단/거절 로그)</h3>
