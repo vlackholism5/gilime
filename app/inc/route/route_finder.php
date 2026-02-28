@@ -142,15 +142,16 @@ function route_finder_nearby_stops(PDO $pdo, string $input, int $limit = 30): ar
 
 /**
  * 경로 검색 가능한 샘플 정류장 (route_stop_master에 등록된 정류장)
- * @return array [['stop_name' => string], ...]
+ * @return array [['stop_id' => int, 'stop_name' => string], ...]
  */
 function route_finder_sample_stops(PDO $pdo, int $limit = 25): array
 {
     try {
         $sql = "
-            SELECT DISTINCT s.stop_name
+            SELECT DISTINCT s.stop_id, s.stop_name
             FROM seoul_bus_route_stop_master rs
             INNER JOIN seoul_bus_stop_master s ON s.stop_id = rs.stop_id
+            WHERE s.stop_name IS NOT NULL AND TRIM(s.stop_name) != ''
             ORDER BY s.stop_name
             LIMIT :lim
         ";
@@ -158,7 +159,50 @@ function route_finder_sample_stops(PDO $pdo, int $limit = 25): array
         $st->bindValue(':lim', $limit, PDO::PARAM_INT);
         $st->execute();
         $rows = $st->fetchAll(PDO::FETCH_ASSOC);
-        return array_map(fn($r) => ['stop_name' => (string)($r['stop_name'] ?? '')], $rows);
+        return array_map(fn($r) => [
+            'stop_id' => (int)($r['stop_id'] ?? 0),
+            'stop_name' => (string)($r['stop_name'] ?? ''),
+        ], $rows);
+    } catch (Throwable $e) {
+        return [];
+    }
+}
+
+/**
+ * 일반 버스 경로 검색이 되는 출발·도착 쌍 (동일 노선 상 인접 구간, 테스트용)
+ * seoul_bus_route_stop_master에서 같은 route_id에 출발 seq < 도착 seq 인 쌍을 반환.
+ * @return array [['from' => string, 'to' => string], ...] 최대 3쌍
+ */
+function route_finder_sample_route_pairs(PDO $pdo, int $limit = 3): array
+{
+    try {
+        $sql = "
+            SELECT f.stop_name AS from_name, t.stop_name AS to_name
+            FROM seoul_bus_route_stop_master f
+            INNER JOIN seoul_bus_route_stop_master t
+              ON f.route_id = t.route_id AND f.seq_in_route < t.seq_in_route AND f.stop_id != t.stop_id
+            WHERE f.stop_name IS NOT NULL AND TRIM(f.stop_name) != ''
+              AND t.stop_name IS NOT NULL AND TRIM(t.stop_name) != ''
+            ORDER BY (t.seq_in_route - f.seq_in_route) ASC
+            LIMIT :lim
+        ";
+        $st = $pdo->prepare($sql);
+        $st->bindValue(':lim', $limit, PDO::PARAM_INT);
+        $st->execute();
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        $pairs = [];
+        $seen = [];
+        foreach ($rows as $r) {
+            $from = trim((string)($r['from_name'] ?? ''));
+            $to = trim((string)($r['to_name'] ?? ''));
+            if ($from === '' || $to === '' || $from === $to) continue;
+            $key = $from . "\0" . $to;
+            if (isset($seen[$key])) continue;
+            $seen[$key] = true;
+            $pairs[] = ['from' => $from, 'to' => $to];
+            if (count($pairs) >= $limit) break;
+        }
+        return $pairs;
     } catch (Throwable $e) {
         return [];
     }
@@ -311,6 +355,44 @@ function route_finder_search(PDO $pdo, int $fromStopId, int $toStopId, bool $inc
         } catch (Throwable $e) {
             // shuttle_temp 테이블 없으면 무시
         }
+
+        // 승인된 임시 셔틀 (관리자 PDF 파싱 → 검수 → promote → shuttle_route_stop)
+        try {
+            $sql = "
+                SELECT r.source_doc_id, r.route_label,
+                       f.stop_order AS from_seq, t.stop_order AS to_seq
+                FROM shuttle_route_stop f
+                INNER JOIN shuttle_route_stop t
+                  ON f.source_doc_id = t.source_doc_id AND f.route_label = t.route_label
+                  AND f.stop_order < t.stop_order AND f.is_active = 1 AND t.is_active = 1
+                INNER JOIN (SELECT source_doc_id, route_label FROM shuttle_route_stop WHERE is_active = 1 GROUP BY source_doc_id, route_label) r
+                  ON r.source_doc_id = f.source_doc_id AND r.route_label = f.route_label
+                WHERE f.stop_id = :from_id AND t.stop_id = :to_id
+                ORDER BY (t.stop_order - f.stop_order) ASC
+                LIMIT 10
+            ";
+            $st = $pdo->prepare($sql);
+            $st->execute([':from_id' => $fromStopId, ':to_id' => $toStopId]);
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $seqDiff = (int)($r['to_seq'] ?? 0) - (int)($r['from_seq'] ?? 0);
+                $estMin = min(120, $seqDiff * 3);
+                $routes[] = [
+                    'route_type' => 'shuttle_approved',
+                    'source_doc_id' => (int)$r['source_doc_id'],
+                    'route_label' => (string)($r['route_label'] ?? ''),
+                    'from_seq' => (int)$r['from_seq'],
+                    'to_seq' => (int)$r['to_seq'],
+                    'first_bus_time' => null,
+                    'last_bus_time' => null,
+                    'headway_min' => null,
+                    'est_min' => $estMin,
+                    'from_name' => '',
+                    'to_name' => '',
+                ];
+            }
+        } catch (Throwable $e) {
+            // shuttle_route_stop 없으면 무시
+        }
     }
 
     return $routes;
@@ -375,6 +457,21 @@ function route_finder_stops_summary(PDO $pdo, string $routeType, $routeId, int $
                 LIMIT 7
             ");
             $st->execute([':rid' => $routeId, ':from_seq' => $fromSeq, ':to_seq' => $toSeq]);
+        } elseif ($routeType === 'shuttle_approved' && is_array($routeId) && isset($routeId['source_doc_id'], $routeId['route_label'])) {
+            $st = $pdo->prepare("
+                SELECT stop_id, stop_name
+                FROM shuttle_route_stop
+                WHERE source_doc_id = :doc AND route_label = :rl AND is_active = 1
+                  AND stop_order BETWEEN :from_seq AND :to_seq
+                ORDER BY stop_order ASC
+                LIMIT 7
+            ");
+            $st->execute([
+                ':doc' => $routeId['source_doc_id'],
+                ':rl' => $routeId['route_label'],
+                ':from_seq' => $fromSeq,
+                ':to_seq' => $toSeq,
+            ]);
         } else {
             $st = $pdo->prepare("
                 SELECT stop_id, COALESCE(stop_name, raw_stop_name) AS stop_name
@@ -401,4 +498,143 @@ function route_finder_stops_summary(PDO $pdo, string $routeType, $routeId, int $
     } catch (Throwable $e) {
         return '';
     }
+}
+
+/**
+ * 노선 구간 정류장 좌표 배열 (폴리라인·곡선 그리기용)
+ * 정류장 순서대로 [lat, lng] 배열 반환. 좌표 없는 정류장은 건너뜀.
+ * @param string $routeType 'bus'|'shuttle_temp'|'shuttle_approved'
+ * @param int|array $routeId bus: route_id, shuttle_temp: temp_route_id, shuttle_approved: ['source_doc_id'=>int,'route_label'=>string]
+ * @return array [[lat, lng], ...]
+ */
+function route_finder_route_shape(PDO $pdo, string $routeType, $routeId, int $fromSeq, int $toSeq): array
+{
+    $out = [];
+    try {
+        if ($routeType === 'bus' && is_numeric($routeId)) {
+            $st = $pdo->prepare("
+                SELECT m.lat, m.lng
+                FROM seoul_bus_route_stop_master r
+                INNER JOIN seoul_bus_stop_master m ON m.stop_id = r.stop_id AND m.lat IS NOT NULL AND m.lng IS NOT NULL
+                WHERE r.route_id = :rid AND r.seq_in_route BETWEEN :from_seq AND :to_seq
+                ORDER BY r.seq_in_route ASC
+            ");
+            $st->execute([':rid' => (int)$routeId, ':from_seq' => $fromSeq, ':to_seq' => $toSeq]);
+        } elseif ($routeType === 'shuttle_temp' && is_numeric($routeId)) {
+            $st = $pdo->prepare("
+                SELECT m.lat, m.lng
+                FROM shuttle_temp_route_stop r
+                INNER JOIN seoul_bus_stop_master m ON m.stop_id = r.stop_id AND m.lat IS NOT NULL AND m.lng IS NOT NULL
+                WHERE r.temp_route_id = :rid AND r.seq_in_route BETWEEN :from_seq AND :to_seq
+                ORDER BY r.seq_in_route ASC
+            ");
+            $st->execute([':rid' => (int)$routeId, ':from_seq' => $fromSeq, ':to_seq' => $toSeq]);
+        } elseif ($routeType === 'shuttle_approved' && is_array($routeId) && isset($routeId['source_doc_id'], $routeId['route_label'])) {
+            $st = $pdo->prepare("
+                SELECT m.lat, m.lng
+                FROM shuttle_route_stop r
+                INNER JOIN seoul_bus_stop_master m ON m.stop_id = r.stop_id AND m.lat IS NOT NULL AND m.lng IS NOT NULL
+                WHERE r.source_doc_id = :doc AND r.route_label = :rl AND r.is_active = 1
+                  AND r.stop_order BETWEEN :from_seq AND :to_seq
+                ORDER BY r.stop_order ASC
+            ");
+            $st->execute([
+                ':doc' => (int)$routeId['source_doc_id'],
+                ':rl' => $routeId['route_label'],
+                ':from_seq' => $fromSeq,
+                ':to_seq' => $toSeq,
+            ]);
+        } else {
+            return [];
+        }
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $lat = isset($row['lat']) && $row['lat'] !== null ? (float)$row['lat'] : null;
+            $lng = isset($row['lng']) && $row['lng'] !== null ? (float)$row['lng'] : null;
+            if ($lat !== null && $lng !== null) {
+                $out[] = [$lat, $lng];
+            }
+        }
+    } catch (Throwable $e) {
+        return [];
+    }
+    return $out;
+}
+
+/**
+ * active 이슈의 route 정책 로드 (block/penalty). SoT 18.
+ * API 및 route_finder 페이지에서 공통 사용.
+ * @return array{blocked: array<string>, penalty: array<string, float>}
+ */
+function route_search_load_policy(PDO $pdo): array
+{
+    $out = ['blocked' => [], 'penalty' => []];
+    try {
+        $st = $pdo->query("SELECT id FROM issues WHERE status = 'active' ORDER BY id");
+        if (!$st) {
+            return $out;
+        }
+        $issueIds = [];
+        while ($row = $st->fetch(PDO::FETCH_ASSOC)) {
+            $issueIds[] = (int)$row['id'];
+        }
+        if ($issueIds === []) {
+            return $out;
+        }
+        $placeholders = implode(',', array_fill(0, count($issueIds), '?'));
+        $stmt = $pdo->prepare("
+      SELECT issue_id, target_type, target_id, policy_type, severity
+      FROM issue_targets
+      WHERE issue_id IN ({$placeholders}) AND target_type = 'route'
+    ");
+        $stmt->execute($issueIds);
+        $penaltyMin = ['low' => 3.0, 'medium' => 6.0, 'high' => 10.0, 'critical' => 15.0];
+        $maxPenaltyMin = 15.0;
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $tid = trim((string)($row['target_id'] ?? ''));
+            if ($tid === '') {
+                continue;
+            }
+            $policy = strtolower(trim((string)($row['policy_type'] ?? '')));
+            $sev = strtolower(trim((string)($row['severity'] ?? 'medium')));
+            $min = $penaltyMin[$sev] ?? 6.0;
+            $min = max(0, min($maxPenaltyMin, (float)$min));
+            if ($policy === 'block') {
+                $out['blocked'][$tid] = true;
+            } elseif ($policy === 'penalty') {
+                $out['penalty'][$tid] = ($out['penalty'][$tid] ?? 0) + $min;
+            }
+        }
+        $out['blocked'] = array_keys($out['blocked']);
+    } catch (Throwable $e) {
+        // ignore
+    }
+    return $out;
+}
+
+/**
+ * 경로 목록에 이슈 정책 적용: block 제외, penalty 가산 후 est_min 기준 정렬.
+ * API 및 route_finder 페이지에서 공통 사용.
+ * @param array $routes route_finder_search() 반환 형식
+ * @return array 정책 적용·정렬된 경로 목록
+ */
+function route_apply_issue_policy(PDO $pdo, array $routes): array
+{
+    $policy = route_search_load_policy($pdo);
+    $out = [];
+    foreach ($routes as $r) {
+        $routeIdKey = isset($r['route_id']) ? (string)$r['route_id'] : '';
+        if ($r['route_type'] === 'bus' && $routeIdKey !== '' && in_array($routeIdKey, $policy['blocked'], true)) {
+            continue;
+        }
+        $estMin = (float)($r['est_min'] ?? 0);
+        if ($r['route_type'] === 'bus' && $routeIdKey !== '' && isset($policy['penalty'][$routeIdKey])) {
+            $estMin += (float)$policy['penalty'][$routeIdKey];
+        }
+        $r['est_min'] = (int)round($estMin);
+        $out[] = $r;
+    }
+    usort($out, function ($a, $b) {
+        return ((int)($a['est_min'] ?? 0)) <=> ((int)($b['est_min'] ?? 0));
+    });
+    return $out;
 }

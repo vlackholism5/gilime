@@ -15,9 +15,9 @@ if ($path === 'v1/ping' && $method === 'GET') {
   return;
 }
 
-// v1/issues + v1/admin/issues — IssueService (B4)
-if ((($path === 'v1/issues' || preg_match('#^v1/issues(/[^/]*)?$#', $path)) && in_array($method, ['GET', 'POST'], true))
-    || (preg_match('#^v1/admin/issues#', $path) && in_array($method, ['GET', 'POST', 'PUT', 'PATCH'], true))) {
+// v1/issues + v1/admin/issues (SoT 15: Issues + Issue Targets)
+if ((($path === 'v1/issues' || preg_match('#^v1/issues/[^/]+$#', $path)) && $method === 'GET')
+    || (preg_match('#^v1/admin/issues#', $path) && in_array($method, ['GET', 'POST', 'PUT', 'DELETE'], true))) {
   require_once __DIR__ . '/../../auth/db.php';
   require_once __DIR__ . '/IssueService.php';
   api_v1_issue_dispatch($path, $method, $trace_id);
@@ -60,6 +60,14 @@ if (($path === 'v1/notices' || preg_match('#^v1/notices/\d+$#', $path)) && $meth
   require_once __DIR__ . '/../../auth/db.php';
   require_once __DIR__ . '/NoticeService.php';
   api_v1_notice_dispatch($path, $method, $trace_id);
+  return;
+}
+
+// v1/shuttle/temp_route/{id} — Shuttle temp route stops (demo only; requires debug=1)
+if (preg_match('#^v1/shuttle/temp_route/(\d+)$#', $path, $m) && $method === 'GET') {
+  require_once __DIR__ . '/../../auth/db.php';
+  require_once __DIR__ . '/ShuttleTempRouteService.php';
+  api_v1_shuttle_temp_route_dispatch((int)$m[1], $trace_id);
   return;
 }
 

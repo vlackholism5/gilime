@@ -101,6 +101,120 @@ try {
     exit;
   }
 
+  if ($path === 'subscription/routes' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    require_once __DIR__ . '/../../app/inc/auth/db.php';
+    require_once __DIR__ . '/../../app/inc/auth/user_session.php';
+    $userId = user_session_user_id();
+    if ($userId <= 0) {
+      http_response_code(401);
+      echo json_encode(attach_trace_id_to_response(['ok' => false, 'error' => 'unauthorized'], $trace_id), JSON_UNESCAPED_UNICODE);
+      exit;
+    }
+    $pdo = pdo();
+    $routes = [];
+    try {
+      $stmt = $pdo->query("
+        SELECT c.source_doc_id AS doc_id, c.route_label
+        FROM shuttle_stop_candidate c
+        INNER JOIN (
+          SELECT j.source_doc_id, j.id AS job_id
+          FROM shuttle_doc_job_log j
+          INNER JOIN (
+            SELECT source_doc_id, MAX(id) AS mid
+            FROM shuttle_doc_job_log
+            WHERE job_type = 'PARSE_MATCH' AND job_status = 'success'
+            GROUP BY source_doc_id
+          ) t ON j.source_doc_id = t.source_doc_id AND j.id = t.mid
+          WHERE j.job_type = 'PARSE_MATCH' AND j.job_status = 'success'
+        ) latest ON c.source_doc_id = latest.source_doc_id AND c.created_job_id = latest.job_id
+        GROUP BY c.source_doc_id, c.route_label
+        ORDER BY c.source_doc_id, c.route_label
+      ");
+      $routes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+      $routes = [];
+    }
+    $subscribed = [];
+    $st = $pdo->prepare("SELECT target_id FROM app_subscriptions WHERE user_id = :uid AND target_type = 'route' AND is_active = 1");
+    $st->execute([':uid' => $userId]);
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) {
+      $subscribed[$row['target_id']] = true;
+    }
+    $list = [];
+    foreach ($routes as $r) {
+      $tid = (int)$r['doc_id'] . '_' . $r['route_label'];
+      $list[] = [
+        'doc_id' => (int)$r['doc_id'],
+        'route_label' => $r['route_label'],
+        'is_subscribed' => isset($subscribed[$tid]),
+      ];
+    }
+    echo json_encode(attach_trace_id_to_response([
+      'ok' => true,
+      'routes' => $list,
+      'subscribed_count' => count($subscribed),
+    ], $trace_id), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
+  if ($path === 'journey/route_stops' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    require_once __DIR__ . '/../../app/inc/auth/db.php';
+    require_once __DIR__ . '/../../app/inc/auth/user_session.php';
+    $userId = user_session_user_id();
+    if ($userId <= 0) {
+      http_response_code(401);
+      echo json_encode(attach_trace_id_to_response(['ok' => false, 'error' => 'unauthorized'], $trace_id), JSON_UNESCAPED_UNICODE);
+      exit;
+    }
+    $docId = isset($_GET['doc_id']) ? (int)$_GET['doc_id'] : 0;
+    $routeLabel = isset($_GET['route_label']) ? trim((string)$_GET['route_label']) : '';
+    $routeKey = isset($_GET['route_key']) ? (string)$_GET['route_key'] : '';
+    if (($docId <= 0 || $routeLabel === '') && $routeKey !== '') {
+      $parts = explode('|', $routeKey, 2);
+      $docId = isset($parts[0]) ? (int)$parts[0] : 0;
+      $routeLabel = (string)($parts[1] ?? '');
+    }
+    if ($docId <= 0 || $routeLabel === '') {
+      http_response_code(400);
+      echo json_encode(attach_trace_id_to_response(['ok' => false, 'error' => 'bad params'], $trace_id), JSON_UNESCAPED_UNICODE);
+      exit;
+    }
+    $pdo = pdo();
+    $targetId = $docId . '_' . $routeLabel;
+    $st = $pdo->prepare("
+      SELECT 1
+      FROM app_subscriptions
+      WHERE user_id = :uid
+        AND target_type = 'route'
+        AND target_id = :tid
+        AND is_active = 1
+      LIMIT 1
+    ");
+    $st->execute([':uid' => $userId, ':tid' => $targetId]);
+    $isAllowed = (bool)$st->fetchColumn();
+    $routeStops = [];
+    if ($isAllowed) {
+      $rs = $pdo->prepare("
+        SELECT stop_order, stop_id, stop_name
+        FROM shuttle_route_stop
+        WHERE source_doc_id = :doc
+          AND route_label = :rl
+          AND is_active = 1
+        ORDER BY stop_order ASC
+      ");
+      $rs->execute([':doc' => $docId, ':rl' => $routeLabel]);
+      $routeStops = $rs->fetchAll(PDO::FETCH_ASSOC);
+    }
+    echo json_encode(attach_trace_id_to_response([
+      'ok' => true,
+      'is_allowed' => $isAllowed,
+      'doc_id' => $docId,
+      'route_label' => $routeLabel,
+      'route_stops' => $routeStops,
+    ], $trace_id), JSON_UNESCAPED_UNICODE);
+    exit;
+  }
+
   if ($path === 'g1/station-lines/by-name' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     $station_name = trim((string)($_GET['station_name'] ?? ''));
     if ($station_name === '' || mb_strlen($station_name) > 60) {
