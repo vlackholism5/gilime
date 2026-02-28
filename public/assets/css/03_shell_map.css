@@ -1,0 +1,71 @@
+/* 03_shell_map.css */
+.g-map-shell{
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#g-home-map, #map, .map-container{
+  position:absolute;
+  inset:0;
+  z-index: var(--z-map);
+}
+
+/* right-side floating stack (naver-like) */
+.g-fab-stack{
+  position: absolute;
+  right: var(--s-16);
+  bottom: calc(var(--sheet-collapsed) + var(--s-16));
+  z-index: var(--z-fab);
+  display:flex;
+  flex-direction:column;
+  gap: var(--s-12);
+}
+
+.g-fab{
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: var(--g-white);
+  border: 1px solid var(--g-border);
+  box-shadow: var(--g-shadow);
+}
+
+/* === MAP FIX (Leaflet stability) === */
+
+html, body {
+  height: 100%;
+}
+
+.g-home-map-page {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.g-home-map-shell {
+  position: relative;
+  height: 100%;
+}
+
+#g-home-map {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-map);
+}
+
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+}
+
+/* ===== LOCK: Leaflet stability ===== */
+
+.leaflet-container img {
+  max-width: none !important;
+}
+
+#g-home-map,
+.leaflet-container {
+  overflow: hidden;
+}

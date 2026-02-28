@@ -1,0 +1,23 @@
+/* 06_components_route.css */
+.g-sheet{
+  position:absolute;
+  left:0; right:0; bottom:0;
+  z-index: var(--z-sheet);
+  background: var(--g-white);
+  border-top-left-radius: var(--r-24);
+  border-top-right-radius: var(--r-24);
+  box-shadow: var(--g-shadow);
+}
+
+.g-sheet-handle{
+  width: var(--sheet-handle-w);
+  height: var(--sheet-handle);
+  border-radius: 999px;
+  margin: var(--s-12) auto;
+  background: #D0D5DD;
+}
+
+.g-route-card{
+  margin: 0 var(--s-16) var(--s-16);
+  padding: var(--s-16);
+}

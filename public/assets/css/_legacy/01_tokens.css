@@ -1,0 +1,106 @@
+/* 01_tokens.css — Design tokens (HEX direct use discouraged) */
+
+:root {
+  /* 8px rhythm (NAVER_MAP_GRID_GUIDE_v1_8) */
+  --g-space-0: 0.25rem;  /* 4px */
+  --g-space-1: 0.5rem;   /* 8px */
+  --g-space-2: 1rem;     /* 16px */
+  --g-space-3: 1.5rem;   /* 24px */
+  --g-space-4: 2rem;     /* 32px */
+  --g-space-5: 2.5rem;   /* 40px */
+
+  /* type scale */
+  --g-fs-page-title: clamp(2rem, 1.5rem + 1.2vw, 2.5rem);
+  --g-fs-section-title: clamp(1.3rem, 1.1rem + 0.6vw, 1.6rem);
+  --g-fs-body: 1rem;
+  --g-fs-hint: 0.875rem;
+
+  /* ---------- Brand (Global) ---------- */
+  --g-brand-primary: #A4E600;        /* Transit Lime */
+  --g-brand-primary-soft: #F3FFD1;   /* 가설: soft bg */
+  --g-brand-primary-press: #86C800;  /* 가설: hover/pressed */
+  --g-brand-deep: #0F1C2E;           /* Deep Base */
+
+  /* ---------- Neutrals (Global) ---------- */
+  --g-neutral-bg: #F5F7FA;
+  --g-neutral-card: var(--g-white)FFF;
+  --g-neutral-border: #E4E7EC;
+  --g-neutral-hover: #F2F4F7;
+  --g-neutral-ink: #101828;
+  --g-neutral-muted: #667085;
+
+  /* ---------- Functional: Issue ---------- */
+  --g-issue-critical: #E03131;
+  --g-issue-warning: #F76707;
+  --g-issue-notice: #FAB005;
+  --g-issue-inactive: #ADB5BD;
+
+  /* ---------- Functional: Transport ---------- */
+  --g-transport-bus: #1C7ED6;
+  --g-transport-subway: #7048E8;
+  --g-transport-shuttle: var(--g-brand-primary);
+
+  /* ---------- Focus / Accessibility ---------- */
+  --g-focus-ring: #E8FF99; /* 가설 */
+
+  /* ---------- Back-compat aliases (기존 코드 보호) ---------- */
+  --gilaime-ink: var(--g-neutral-ink);
+  --gilaime-bg: var(--g-neutral-bg);
+  --gilaime-border: var(--g-neutral-border);
+  --gilaime-hover: var(--g-neutral-hover);
+  --gilaime-muted: var(--g-neutral-muted);
+
+  --gilaime-lime: var(--g-brand-primary);
+  --gilaime-lime-soft: var(--g-brand-primary-soft);
+  --gilaime-lime-700: var(--g-brand-primary-press);
+
+  /* table header backgrounds (기존 유지) */
+  --gilaime-th-bg: var(--g-slate-100);
+  --gilaime-th-bg-soft: #EEF2F7;
+
+  /* soft states (기존 변수 호환용) */
+  --gilaime-danger-soft: var(--g-danger-soft);
+  --gilaime-warn-soft: #FEF9C3;
+  --gilaime-ok-soft: #ECFCCB;
+
+  /* layout tokens */
+  --g-bottom-nav-h: 54px; /* nav height: sheet와 gap 없이 붙이기 */
+}
+
+/* ==========================================
+   HEX REPLACEMENT TOKENS (AUTO-MIGRATION)
+   ========================================== */
+
+/* White & Basic */
+--g-white: var(--g-white)fff;
+--g-black: #000000;
+
+/* Blue system */
+--g-blue-500: var(--g-blue-500);
+--g-blue-600: var(--g-blue-600);
+--g-blue-soft: #e3f2fd;
+
+/* Slate / Gray */
+--g-slate-900: var(--g-slate-900);
+--g-slate-700: var(--g-slate-700);
+--g-slate-600: #475569;
+--g-slate-500: var(--g-slate-500);
+--g-slate-400: var(--g-slate-400);
+--g-slate-300: var(--g-slate-300);
+--g-slate-200: var(--g-slate-200);
+--g-slate-100: var(--g-slate-100);
+
+/* Success / Lime */
+--g-success: var(--g-success);
+--g-success-soft: var(--g-success-soft);
+--g-success-border: var(--g-success-border);
+
+/* Warning */
+--g-warn: var(--g-warn);
+--g-warn-soft: var(--g-white)4e5;
+--g-warn-border: var(--g-warn-border);
+
+/* Danger */
+--g-danger: var(--g-danger);
+--g-danger-soft: var(--g-danger-soft);
+--g-danger-border: var(--g-danger-border);
