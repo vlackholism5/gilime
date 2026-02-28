@@ -561,7 +561,8 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
 }
-.g-bottom-nav a {
+.g-bottom-nav a,
+.g-bottom-nav button.g-nav-item {
   min-height: 54px;
   display: inline-flex;
   flex-direction: column;
@@ -573,6 +574,13 @@
   font-weight: 600;
   gap: 0.2rem;
   line-height: 1;
+}
+.g-bottom-nav button.g-nav-item {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  width: 100%;
 }
 .g-nav-icon {
   width: 28px;

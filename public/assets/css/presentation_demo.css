@@ -1,0 +1,646 @@
+/* public/assets/css/presentation_demo.css
+ * 발표 데모: Bootstrap 없음, 16:9 스테이지, 디바이스 9:16, Design System 토큰만 사용
+ */
+
+/* ========== 16:9 고정 레이아웃 ========== */
+.g-presentation-demo {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--surface-weak);
+  font: var(--tx-body-md);
+  color: var(--text);
+  padding: var(--sp-4);
+  box-sizing: border-box;
+}
+
+.g-demo-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--sp-2) var(--sp-4);
+  margin-bottom: var(--sp-2);
+  min-height: 48px;
+}
+
+.g-demo-header-spacer { flex: 1; }
+
+.g-demo-logo {
+  font: var(--tx-title-lg);
+  font-weight: 700;
+  color: var(--brand);
+  letter-spacing: -0.02em;
+}
+
+.g-presentation-demo .g-demo-stage {
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: calc(100vh - var(--sp-4) * 2);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-6);
+  align-items: stretch;
+}
+
+@media (max-width: 900px) {
+  .g-presentation-demo .g-demo-stage {
+    grid-template-columns: 1fr;
+    aspect-ratio: auto;
+    max-height: none;
+  }
+}
+
+/* 왼쪽: 디바이스 9:16 비율 */
+.g-presentation-demo .g-demo-left {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.g-demo-device-frame {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 360px;
+}
+
+/* 디바이스 내부 9:16 */
+.g-demo-device-inner {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  max-height: min(640px, 80vh);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--text);
+  padding: var(--sp-2);
+  box-shadow: var(--shadow-4);
+}
+
+/* ========== DOM 시뮬레이션: 앱 셸 (지도 + 상단 + 시트 + 오버레이) ========== */
+.g-demo-app-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--surface);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+/* 지도 영역 */
+.g-demo-app-shell #g-home-map.g-demo-map,
+.g-demo-app-shell .g-demo-map {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--surface-weak);
+  background-image: radial-gradient(circle at 50% 40%, var(--outline) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* 지도 배경 이미지가 있으면 덮어씀 (발표용 실제 화면 연출) */
+.g-demo-app-shell .g-demo-map.has-map-bg {
+  background-image: var(--map-bg-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* step 4 전용 이미지 보조 (경로 결과·폴리라인 캡처) */
+.g-demo-app-shell .g-demo-step-image-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-size: cover;
+  background-position: top center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.g-demo-app-shell .g-demo-step-image-overlay[aria-hidden="false"] {
+  display: block !important;
+}
+
+/* 상단 바 */
+.g-demo-app-shell .g-demo-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  padding: var(--sp-2) var(--sp-3);
+  padding-top: var(--sp-3);
+  background: linear-gradient(to bottom, var(--surface) 60%, transparent);
+}
+
+.g-demo-banner {
+  font: var(--tx-body-sm);
+  color: var(--muted);
+  margin-bottom: var(--sp-2);
+}
+
+.g-demo-searchbar-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--r-md);
+  margin-bottom: var(--sp-2);
+}
+
+.g-demo-search-pill {
+  flex: 1;
+  font: var(--tx-body-sm);
+  color: var(--muted);
+}
+
+.g-demo-cta-icon,
+.g-demo-locate {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+}
+
+.g-demo-locate {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.g-demo-device-inner .g-icon-svg {
+  width: 20px;
+  height: 20px;
+}
+
+.g-demo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.g-demo-chip {
+  height: 28px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--surface-weak);
+  border: 1px solid var(--outline);
+  font: var(--tx-body-sm);
+  color: var(--text);
+}
+
+.g-demo-chip-active {
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+/* 바텀 시트 */
+.g-demo-app-shell #g-home-bottom-sheet.g-demo-sheet,
+.g-demo-app-shell #g-ver2-bottom-sheet.g-demo-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  background: var(--surface);
+  border-top-left-radius: var(--r-lg);
+  border-top-right-radius: var(--r-lg);
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  max-height: 45%;
+  transition: max-height 0.3s ease;
+}
+
+.g-demo-app-shell #g-home-bottom-sheet.g-demo-sheet-full,
+.g-ver2-device-shell.g-ver2-sheet-full #g-ver2-bottom-sheet.g-demo-sheet {
+  max-height: 72%;
+}
+
+.g-demo-sheet-handle {
+  flex-shrink: 0;
+  width: 36px;
+  height: 4px;
+  margin: var(--sp-2) auto 0;
+  background: var(--outline);
+  border-radius: 2px;
+}
+
+.g-demo-sheet-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--outline);
+  padding: 0 var(--sp-3);
+  gap: var(--sp-4);
+}
+
+.g-demo-sheet-tab {
+  padding: var(--sp-2) 0;
+  font: var(--tx-body-sm);
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  cursor: default;
+}
+
+.g-demo-sheet-tab.active {
+  color: var(--brand);
+  font-weight: 600;
+  border-bottom-color: var(--brand);
+}
+
+.g-demo-sheet-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-3);
+}
+
+.g-demo-section-title {
+  font: var(--tx-title-sm);
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 var(--sp-2);
+}
+
+.g-demo-issue-line {
+  font: var(--tx-body-sm);
+  color: var(--text);
+  margin: 0 0 var(--sp-2);
+}
+
+.g-demo-cta-banner {
+  display: block;
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--r-md);
+  color: var(--brand);
+  font: var(--tx-body-sm);
+  font-weight: 600;
+  margin-bottom: var(--sp-4);
+  cursor: default;
+}
+
+.g-demo-issue-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+.g-demo-issue-card {
+  padding: var(--sp-2);
+  background: var(--surface-weak);
+  border: 1px solid var(--outline);
+  border-radius: var(--r-md);
+  font: var(--tx-body-sm);
+  color: var(--text);
+}
+
+/* step 4: 시트에 경로 결과만 표시 */
+.g-demo-sheet.is-route-result .g-demo-sheet-content > * {
+  display: none !important;
+}
+
+.g-demo-sheet.is-route-result .g-demo-sheet-content > .g-demo-sheet-route-result {
+  display: block !important;
+}
+
+.g-demo-sheet-route-result {
+  margin-top: 0;
+}
+
+.g-demo-sheet-route-result .g-demo-result-od {
+  margin: 0 0 var(--sp-1);
+}
+
+.g-demo-sheet-route-result .g-demo-result-meta {
+  font: var(--tx-body-sm);
+  color: var(--muted);
+  margin: 0;
+}
+
+/* 검색 오버레이 */
+.g-demo-app-shell #g-home-search-overlay.g-demo-overlay,
+.g-demo-app-shell #g-ver2-search-overlay.g-demo-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: transparent;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  /* 배경 불투명도: --g-demo-overlay-bg-opacity (0~1, 기본 0.92) */
+}
+
+.g-demo-app-shell #g-home-search-overlay.g-demo-overlay::before,
+.g-demo-app-shell #g-ver2-search-overlay.g-demo-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* 지도 이미지 있으면 오버레이 배경을 지도로 채움 → 불투명도 조절 시 지도가 비침 */
+  background-color: var(--surface);
+  background-image: var(--g-demo-overlay-bg-image, none);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: var(--g-demo-overlay-bg-opacity, 0.92);
+}
+
+.g-demo-app-shell #g-home-search-overlay.g-demo-overlay[aria-hidden="false"],
+.g-demo-app-shell #g-ver2-search-overlay.g-demo-overlay[aria-hidden="false"] {
+  display: flex;
+}
+
+.g-demo-overlay-inner {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-3);
+  overflow-y: auto;
+}
+
+.g-demo-overlay-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+
+.g-demo-overlay-header .g-demo-overlay-search-pill {
+  flex: 1;
+  font: var(--tx-body-sm);
+  color: var(--muted);
+}
+
+.g-demo-overlay-close {
+  padding: var(--sp-2) var(--sp-3);
+  background: none;
+  border: none;
+  font: var(--tx-body-md);
+  color: var(--brand);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.g-demo-overlay-block {
+  flex: 1;
+  min-height: 0;
+}
+
+.g-demo-overlay-tabs {
+  display: flex;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+
+.g-demo-overlay-tab {
+  font: var(--tx-body-sm);
+  color: var(--muted);
+}
+
+.g-demo-overlay-tab.active {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.g-demo-overlay-hint {
+  font: var(--tx-body-sm);
+  color: var(--muted);
+  margin: 0;
+}
+
+.g-demo-route-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--outline);
+}
+
+.g-demo-route-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.g-demo-route-dot-from { background: var(--brand); }
+.g-demo-route-dot-to { background: var(--semantic-error); }
+
+.g-demo-route-label {
+  font: var(--tx-body-md);
+  color: var(--text);
+}
+
+.g-demo-route-option {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0;
+  font: var(--tx-body-sm);
+  color: var(--text);
+  cursor: default;
+}
+
+.g-demo-route-search-btn {
+  width: 100%;
+  padding: var(--sp-3);
+  background: var(--brand);
+  color: var(--on-brand);
+  border: none;
+  border-radius: var(--r-button);
+  font: var(--tx-body-md);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.g-demo-result-title {
+  font: var(--tx-title-md);
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 var(--sp-2);
+}
+
+.g-demo-result-od {
+  font: var(--tx-body-md);
+  color: var(--text);
+  margin: 0 0 var(--sp-1);
+}
+
+.g-demo-result-meta {
+  font: var(--tx-body-sm);
+  color: var(--muted);
+  margin: 0 0 var(--sp-3);
+}
+
+.g-demo-result-list {
+  margin: 0;
+  padding-left: var(--sp-4);
+  font: var(--tx-body-sm);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* Play + 재생 버튼 */
+.g-demo-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  flex-shrink: 0;
+}
+
+.g-demo-play-btn {
+  min-width: 120px;
+  height: var(--h-cta);
+  padding: 0 var(--sp-4);
+  border: none;
+  border-radius: var(--r-button);
+  background: var(--brand);
+  color: var(--on-brand);
+  font: var(--tx-title-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.g-demo-play-btn:hover { background: var(--brand-press); }
+.g-demo-play-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+.g-demo-replay-btn {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--outline);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--brand);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.g-demo-replay-btn:hover {
+  background: var(--brand-surface);
+  border-color: var(--brand-border);
+}
+
+.g-demo-replay-icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* 오버레이 배경 불투명도 조절 (demo.php / demo_ver2 공통) */
+.g-demo-overlay-opacity-wrap,
+.g-ver2-overlay-opacity-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.g-demo-overlay-opacity-label,
+.g-ver2-overlay-opacity-label {
+  font: var(--tx-body-sm);
+  color: var(--muted);
+}
+
+.g-demo-overlay-opacity-range,
+.g-ver2-overlay-opacity-range {
+  width: 120px;
+  accent-color: var(--brand);
+}
+
+.g-demo-overlay-opacity-value,
+.g-ver2-overlay-opacity-value {
+  font: var(--tx-body-sm);
+  font-weight: 600;
+  color: var(--text);
+  min-width: 2ch;
+}
+
+.g-demo-overlay-opacity-unit,
+.g-ver2-overlay-opacity-unit {
+  font: var(--tx-body-sm);
+  color: var(--muted);
+}
+
+/* 오른쪽: 로직 */
+.g-presentation-demo .g-demo-right {
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-2) 0;
+}
+
+.g-demo-right-header {
+  margin-bottom: var(--sp-4);
+}
+
+.g-demo-main-title {
+  font: var(--tx-display);
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 var(--sp-2);
+}
+
+.g-demo-flow-subtitle {
+  font: var(--tx-body-lg);
+  font-weight: 400;
+  color: var(--muted);
+  margin: 0;
+}
+
+.g-demo-logic-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.g-demo-step {
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--r-lg);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.g-demo-step.is-active {
+  border-color: var(--brand) !important;
+  box-shadow: 0 0 0 2px var(--brand-ring);
+}
+
+.g-demo-step-title {
+  font: var(--tx-title-md);
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 var(--sp-2);
+}
+
+.g-demo-step-desc {
+  font: var(--tx-body-md);
+  font-weight: 400;
+  color: var(--text);
+  margin: 0 0 var(--sp-2);
+  line-height: 1.5;
+}

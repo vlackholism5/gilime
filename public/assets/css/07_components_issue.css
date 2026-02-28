@@ -1,8 +1,76 @@
-/* 07_components_issue.css */
-.g-issue-banner{
-  margin: var(--s-16);
-  padding: var(--s-16);
-  border-radius: var(--r-20);
-  background: var(--g-brand-soft);
-  border: 1px solid rgba(164,230,0,.35);
+/* public/assets/css/07_components_issue.css
+ * Issue Domain Components (LOCK)
+ * - Token-only
+ * - Banner is "ad-slot replacement" without changing structure
+ */
+
+.g-issue-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--outline);
+  background: var(--surface);
+}
+
+.g-issue-banner__title {
+  font: var(--tx-body-md);
+  color: var(--text);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.g-issue-banner__meta {
+  font: var(--tx-meta);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.g-issue-banner--info {
+  border-color: var(--brand);
+  background: var(--brand-surface);
+}
+
+.g-issue-banner--warning {
+  border-color: var(--c-warning);
+  background: var(--c-warning-container);
+}
+
+.g-issue-banner--error {
+  border-color: var(--c-error);
+  background: var(--c-error-container);
+}
+
+/* Issue list (region issue list replacement of "Top20") */
+.g-issue-list {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.g-issue-card {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border: 1px solid var(--outline);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.g-issue-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.g-issue-card__title {
+  font: var(--tx-title);
+  color: var(--text);
+  min-width: 0;
+}
+
+.g-issue-card__summary {
+  font: var(--tx-body-sm);
+  color: var(--muted);
 }

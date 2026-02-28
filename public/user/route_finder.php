@@ -6,6 +6,7 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/../../app/inc/config/config.php';
 require_once __DIR__ . '/../../app/inc/auth/user_session.php';
+require_once __DIR__ . '/../../app/inc/design_system_css.php';
 require_once __DIR__ . '/../../app/inc/route/route_finder.php';
 require_once __DIR__ . '/../../app/inc/api/g1_station_lines.php';
 
@@ -30,6 +31,7 @@ if (!in_array($routeSort, ['best', 'time', 'transfer', 'walk', 'arrival'], true)
   $routeSort = 'best';
 }
 $stairAvoid = isset($_REQUEST['stair_avoid']) && $_REQUEST['stair_avoid'] === '1';
+$applyIssuePolicy = !isset($_REQUEST['apply_issue_policy']) || $_REQUEST['apply_issue_policy'] === '1';
 
 // 이슈 컨텍스트 로드 (issue_id 있을 때)
 $issueContext = null;
@@ -54,13 +56,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['search'])) {
   $from = $from !== '' ? mb_substr($from, 0, 60) : '';
   $to = $to !== '' ? mb_substr($to, 0, 60) : '';
   $includeShuttle = isset($_POST['include_shuttle']) && $_POST['include_shuttle'] === '1';
+  $applyIssuePolicy = isset($_POST['apply_issue_policy']) && $_POST['apply_issue_policy'] === '1';
   $params = http_build_query(array_filter([
     'step' => 'result',
     'from' => $from,
     'to' => $to,
     'include_shuttle' => $includeShuttle ? '1' : '0',
+    'apply_issue_policy' => $applyIssuePolicy ? '1' : '0',
     'issue_id' => $issueId > 0 ? (string)$issueId : null,
-  ]));
+  ], fn($v) => $v !== null && $v !== ''));
   header('Location: ' . $base . '/route_finder.php?' . $params);
   exit;
 }
@@ -122,7 +126,7 @@ if ($step === 'detail') {
   }
 }
 if ($step === 'result' && $from !== '' && $to !== '') {
-  $resultBaseParams = ['step' => 'result', 'from' => $from, 'to' => $to, 'include_shuttle' => $includeShuttle ? '1' : '0'];
+  $resultBaseParams = ['step' => 'result', 'from' => $from, 'to' => $to, 'include_shuttle' => $includeShuttle ? '1' : '0', 'apply_issue_policy' => $applyIssuePolicy ? '1' : '0'];
   if ($issueId > 0) {
     $resultBaseParams['issue_id'] = (string)$issueId;
   }
@@ -138,6 +142,9 @@ if ($step === 'result' && $from !== '' && $to !== '') {
   }
   if ($fromResolved && $toResolved) {
     $routes = route_finder_search($pdo, $fromResolved['stop_id'], $toResolved['stop_id'], $includeShuttle);
+    if ($applyIssuePolicy) {
+      $routes = route_apply_issue_policy($pdo, $routes);
+    }
     foreach ($routes as $i => $r) {
       $routeId = $r['route_type'] === 'bus' ? $r['route_id'] : $r['temp_route_id'];
       $routes[$i]['stops_summary'] = route_finder_stops_summary($pdo, $r['route_type'], $routeId, $r['from_seq'], $r['to_seq']);
@@ -179,10 +186,19 @@ if ($step === 'result' && $from !== '' && $to !== '') {
       }
     });
     foreach ($routes as $idx => $r) {
+      $shape = [];
+      if ($r['route_type'] === 'bus' && isset($r['route_id'], $r['from_seq'], $r['to_seq'])) {
+        $shape = route_finder_route_shape($pdo, 'bus', $r['route_id'], (int)$r['from_seq'], (int)$r['to_seq']);
+      } elseif (isset($r['route_type'], $r['temp_route_id']) && $r['route_type'] === 'shuttle_temp') {
+        $shape = route_finder_route_shape($pdo, 'shuttle_temp', $r['temp_route_id'], (int)($r['from_seq'] ?? 0), (int)($r['to_seq'] ?? 0));
+      } elseif (isset($r['route_type'], $r['source_doc_id'], $r['route_label']) && $r['route_type'] === 'shuttle_approved') {
+        $shape = route_finder_route_shape($pdo, 'shuttle_approved', ['source_doc_id' => $r['source_doc_id'], 'route_label' => $r['route_label']], (int)($r['from_seq'] ?? 0), (int)($r['to_seq'] ?? 0));
+      }
       $routeMapOptions[] = [
         'idx' => $idx,
         'route_type' => (string)($r['route_type'] ?? 'bus'),
         'est_min' => (int)($r['est_min'] ?? 0),
+        'shape' => $shape,
       ];
     }
   }
@@ -234,11 +250,17 @@ $pageTitle = 'GILIME - 경로 찾기';
 // g-routefinder-page 클래스는 모바일 우선 레이아웃 제약을 제공합니다.
 // container-fluid와 py-4는 페이지 패딩을 제공합니다.
 $mainClass = 'container-fluid py-4 g-routefinder-page';
+$extraHeadHtml = design_system_css_links(false) . "\n";
 require_once __DIR__ . '/../../app/inc/user/user_layout_start.php';
 ?>
-    <div class="g-page-head mb-3">
-      <h1>길라임</h1>
-      <p class="helper mb-0">출발지와 도착지를 입력해 경로를 찾습니다.</p>
+    <div class="g-page-head g-page-head-with-logo mb-3">
+      <span class="g-logo-symbol" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="32" height="32"><use href="<?= APP_BASE ?>/public/assets/icons/gilaime_nav.svg#icon-gilime-logo"></use></svg>
+      </span>
+      <div>
+        <h1>길라임</h1>
+        <p class="helper mb-0">출발지와 도착지를 입력해 경로를 찾습니다.</p>
+      </div>
     </div>
 
     <?php if ($issueContext): ?>
@@ -250,65 +272,102 @@ require_once __DIR__ . '/../../app/inc/user/user_layout_start.php';
             · 영향 노선: <?= h($issueContext['route_label']) ?>
           <?php endif; ?>
         </p>
-        <a href="<?= $base ?>/issue.php?id=<?= (int)$issueContext['id'] ?>" class="btn btn-outline-secondary btn-sm mt-1">이슈 상세</a>
+        <a href="<?= $base ?>/home.php?sheet=issue_detail&id=<?= (int)$issueContext['id'] ?>" class="btn btn-outline-secondary btn-sm mt-1">이슈 상세</a>
       </div>
     </div>
     <?php endif; ?>
 
-    <div class="card g-card g-route-form mb-4">
-      <div class="card-body">
-        <h2 class="h5 mb-3">경로 찾기</h2>
-        <form method="post" action="<?= $base ?>/route_finder.php">
-          <?php if ($issueId > 0): ?><input type="hidden" name="issue_id" value="<?= (int)$issueId ?>" /><?php endif; ?>
-          <div class="mb-3 g-autocomplete-wrap">
-            <label for="from" class="form-label">출발지</label>
-            <input type="text" id="from" name="from" class="form-control form-control-sm"
-              placeholder="정류장명, 역명, 주소 검색..."
-              value="<?= h($from) ?>" autocomplete="off" />
-            <div class="g-autocomplete-dropdown" aria-hidden="true"></div>
+    <!-- 1번·2번 공통: 상단 고정 영역 (출발/도착, 임시 셔틀 포함, 경로 검색) -->
+    <div class="g-route-finder-header g-route-form-sticky">
+      <div class="g-route-form-sticky-inner card g-card g-route-form">
+        <div class="card-body">
+          <div class="d-flex justify-content-end mb-2">
+            <a href="<?= $base ?>/home.php" class="g-route-close-link text-muted-g small">닫기</a>
           </div>
-          <div class="mb-3 g-autocomplete-wrap">
-            <label for="to" class="form-label">도착지</label>
-            <input type="text" id="to" name="to" class="form-control form-control-sm"
-              placeholder="정류장명, 역명, 주소 검색..."
-              value="<?= h($to) ?>" autocomplete="off" />
-            <div class="g-autocomplete-dropdown" aria-hidden="true"></div>
-          </div>
-          <div class="mb-3">
-            <div class="form-check">
-              <input type="checkbox" id="include_shuttle" name="include_shuttle" value="1"
-                class="form-check-input" <?= $includeShuttle ? 'checked' : '' ?> />
-              <label for="include_shuttle" class="form-check-label">임시 셔틀 포함</label>
+          <form method="post" action="<?= $base ?>/route_finder.php" id="g-route-finder-form">
+            <?php if ($issueId > 0): ?><input type="hidden" name="issue_id" value="<?= (int)$issueId ?>" /><?php endif; ?>
+            <div class="mb-2 g-autocomplete-wrap g-route-input-row-wrap">
+              <span class="g-route-dot g-route-dot-from" aria-hidden="true"></span>
+              <div class="g-route-input-cell">
+                <label for="from" class="form-label visually-hidden">출발지</label>
+                <input type="text" id="from" name="from" class="form-control form-control-sm g-route-input"
+                  placeholder="출발지"
+                  value="<?= h($from) ?>" autocomplete="off" />
+                <div class="g-autocomplete-dropdown" aria-hidden="true"></div>
+              </div>
             </div>
-          </div>
-          <button type="submit" name="search" class="btn btn-gilaime-primary">
-            경로 찾기
-          </button>
-          <?php if ($sampleStops !== []): ?>
-          <details class="mt-3 small">
-            <summary class="text-muted-g mb-1">길찾기 가능한 정류장 예시</summary>
-            <p class="text-muted-g mb-1">다음 정류장명을 정확히 입력해 보세요:</p>
-            <p class="mb-0" style="font-size: 0.85em;"><?= implode(' · ', array_map(fn($s) => h($s['stop_name']), array_slice($sampleStops, 0, 15))) ?><?= count($sampleStops) > 15 ? ' …' : '' ?></p>
-          </details>
-          <?php endif; ?>
-          <details class="mt-3 small">
-            <summary class="text-muted-g mb-1">경로 나오는 예시 (클릭 시 결과 화면)</summary>
-            <p class="text-muted-g mb-1">아래 링크를 클릭하면 해당 구간 경로 결과 화면으로 이동합니다.</p>
-            <ul class="mb-0 list-unstyled" style="font-size: 0.9em;">
-              <li><a href="<?= $base ?>/route_finder.php?step=result&amp;from=<?= urlencode('정류장ID:232001137') ?>&amp;to=<?= urlencode('정류장ID:232000291') ?>">정류장ID:232001137 → 정류장ID:232000291</a></li>
-              <li><a href="<?= $base ?>/route_finder.php?step=result&amp;from=<?= urlencode('정류장ID:232001137') ?>&amp;to=<?= urlencode('정류장ID:232000854') ?>">정류장ID:232001137 → 정류장ID:232000854</a></li>
-              <li><a href="<?= $base ?>/route_finder.php?step=result&amp;from=<?= urlencode('정류장ID:232001137') ?>&amp;to=<?= urlencode('정류장ID:232000856') ?>">정류장ID:232001137 → 정류장ID:232000856</a></li>
-              <li><a href="<?= $base ?>/route_finder.php?step=result&amp;from=<?= urlencode('정류장ID:232000857') ?>&amp;to=<?= urlencode('개화역광역환승센터') ?>">정류장ID:232000857 → 개화역광역환승센터</a></li>
-            </ul>
-          </details>
-        </form>
+            <div class="mb-2 g-autocomplete-wrap g-route-input-row-wrap">
+              <span class="g-route-dot g-route-dot-to" aria-hidden="true"></span>
+              <div class="g-route-input-cell">
+                <label for="to" class="form-label visually-hidden">도착지</label>
+                <input type="text" id="to" name="to" class="form-control form-control-sm g-route-input"
+                  placeholder="도착지"
+                  value="<?= h($to) ?>" autocomplete="off" />
+                <div class="g-autocomplete-dropdown" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="g-route-include-shuttle-label d-flex align-items-center gap-2">
+                <input type="checkbox" id="include_shuttle" name="include_shuttle" value="1"
+                  class="form-check-input g-route-include-shuttle-cb" <?= $includeShuttle ? 'checked' : '' ?> />
+                <span class="g-route-option-text"><?= $includeShuttle ? '✔ ' : '' ?>임시 셔틀 포함</span>
+              </label>
+            </div>
+            <div class="mb-2">
+              <label class="d-flex align-items-center gap-2">
+                <input type="hidden" name="apply_issue_policy" value="0" />
+                <input type="checkbox" id="apply_issue_policy" name="apply_issue_policy" value="1"
+                  class="form-check-input" <?= $applyIssuePolicy ? 'checked' : '' ?> />
+                <span class="g-route-option-text">이슈 반영 (block/penalty 적용)</span>
+              </label>
+              <span class="text-muted-g small">체크 해제 시 정책 없이 전체 경로 표시</span>
+            </div>
+            <button type="submit" name="search" class="btn btn-gilaime-primary w-100 g-route-search-btn">
+              경로 검색
+            </button>
+          </form>
+        </div>
       </div>
     </div>
 
-    <div id="g-route-map-wrap" class="g-route-map-wrap mb-4" aria-label="경로 지도">
+    <div id="g-route-map-wrap" class="g-route-map-wrap mb-3" aria-label="경로 지도">
       <div id="g-route-map" class="g-route-map"></div>
       <div id="g-route-map-loading" class="g-route-map-loading" aria-hidden="true" style="display: none;">경로 불러오는 중…</div>
     </div>
+
+    <?php if ($step !== 'result'): ?>
+    <!-- 1번: 경로 검색 버튼 누르기 전 — 최근검색 / 셔틀버스 탭 + 목록 -->
+    <div class="g-route-finder-bottom g-route-pre-search-panel card g-card">
+      <div class="card-body">
+        <div class="g-route-pre-search-tabs" role="tablist" aria-label="검색 탭">
+          <button type="button" class="g-route-pre-tab active" data-route-tab="recent" role="tab" aria-selected="true">최근검색</button>
+          <button type="button" class="g-route-pre-tab" data-route-tab="shuttle" role="tab" aria-selected="false">셔틀버스</button>
+        </div>
+        <div id="g-route-panel-recent" class="g-route-tab-panel" role="tabpanel" data-route-panel="recent">
+          <ul class="g-route-recent-list list-unstyled mb-0">
+            <?php
+            $displayStops = $sampleStops;
+            if ($displayStops === []): ?>
+              <li class="text-muted-g small py-2">최근 검색한 경로가 없습니다. 출발지·도착지를 입력한 뒤 경로 검색을 눌러 보세요.</li>
+            <?php else:
+              foreach (array_slice($displayStops, 0, 12) as $s):
+                $stopLabel = isset($s['stop_name']) ? trim((string)$s['stop_name']) : '';
+                $stopId = isset($s['stop_id']) ? (int)$s['stop_id'] : 0;
+                $displayName = $stopLabel !== '' ? $stopLabel . ' - ' . $stopId : '정류장 - ' . $stopId;
+            ?>
+              <li class="g-route-recent-item py-2 border-bottom border-light">
+                <a href="<?= $base ?>/route_finder.php?from=<?= urlencode($stopLabel !== '' ? $stopLabel : '정류장ID:' . $stopId) ?>" class="text-decoration-none text-dark d-block small"><?= h($displayName) ?></a>
+              </li>
+            <?php endforeach; endif; ?>
+          </ul>
+        </div>
+        <div id="g-route-panel-shuttle" class="g-route-tab-panel" role="tabpanel" data-route-panel="shuttle" aria-hidden="true" style="display: none;">
+          <p class="text-muted-g small mb-2">운행 중인 셔틀버스 노선과 실시간 위치를 확인할 수 있습니다.</p>
+          <a href="<?= $base ?>/home.php?sheet=saved" class="btn btn-gilaime-primary btn-sm">셔틀버스 보기</a>
+        </div>
+      </div>
+    </div>
+    <?php endif; ?>
 
     <?php if ($step === 'result'): ?>
     <div class="g-route-transport-mode mb-3" aria-label="이동 수단 탭">
@@ -331,7 +390,7 @@ require_once __DIR__ . '/../../app/inc/user/user_layout_start.php';
           <p class="text-muted-g small mb-2">경로를 찾을 수 없습니다. 출발지-도착지 구간에 운행 중인 경로가 없거나, 일시적으로 조회가 불가합니다.</p>
           <div class="d-flex gap-2 flex-wrap mb-3">
             <a href="<?= $base ?>/route_finder.php?step=nearby&from=<?= urlencode($from) ?>&to=<?= urlencode($to) ?>&nearby_q=<?= urlencode($from ?: $to) ?>" class="btn btn-outline-secondary btn-sm">근처 정류장 보기</a>
-            <a href="<?= $base ?>/route_finder.php?step=result&from=<?= urlencode($from) ?>&to=<?= urlencode($to) ?>&include_shuttle=1" class="btn btn-outline-secondary btn-sm">임시 셔틀 추천</a>
+            <a href="<?= $base ?>/route_finder.php?step=result&from=<?= urlencode($from) ?>&to=<?= urlencode($to) ?>&include_shuttle=1&apply_issue_policy=<?= $applyIssuePolicy ? '1' : '0' ?><?= $issueId > 0 ? '&issue_id=' . (int)$issueId : '' ?>" class="btn btn-outline-secondary btn-sm">임시 셔틀 추천</a>
             <a href="<?= $base ?>/route_finder.php" class="btn btn-gilaime-primary btn-sm">다시 검색</a>
           </div>
           <?php if ($sampleStops === []): $sampleStops = route_finder_sample_stops($pdo, 25); endif; ?>
@@ -345,6 +404,11 @@ require_once __DIR__ . '/../../app/inc/user/user_layout_start.php';
         <?php else: ?>
           <div class="g-route-od-summary mb-2">
             <?= h(route_finder_stop_display_label($pdo, $from)) ?> → <?= h(route_finder_stop_display_label($pdo, $to)) ?>
+            <?php if ($applyIssuePolicy): ?>
+              <span class="badge bg-success ms-1" title="active 이슈의 block/penalty 적용">이슈 반영</span>
+            <?php else: ?>
+              <span class="badge bg-secondary ms-1" title="정책 미적용">이슈 미반영</span>
+            <?php endif; ?>
           </div>
           <div class="g-route-meta-row mb-2">
             <span>오늘 출발</span>
@@ -361,7 +425,12 @@ require_once __DIR__ . '/../../app/inc/user/user_layout_start.php';
               ?>
             </button>
           </div>
-          <p class="text-muted-g small mb-2"><a href="<?= $base ?>/my_routes.php" class="text-decoration-none">구독 노선은 마이노선에서 확인할 수 있습니다.</a></p>
+          <p class="text-muted-g small mb-2">오늘 출발 구독 노선은 마이노선에서 확인할 수 있습니다.</p>
+          <?php if ($shuttleCount > 0): ?>
+          <div class="g-route-shuttle-available-banner mb-3" role="status">
+            <span class="g-route-shuttle-available-text">이 구간 임시셔틀버스 이용가능 노선/경구간입니다.</span>
+          </div>
+          <?php endif; ?>
           <div class="g-search-tab g-search-tab-mobile mb-3">
             <?php
             $qAll = $resultBaseParams; $qAll['route_filter'] = 'all';
@@ -412,7 +481,7 @@ require_once __DIR__ . '/../../app/inc/user/user_layout_start.php';
               </p>
               <div class="d-flex gap-2 flex-wrap g-route-card-actions">
                 <a href="<?= $base ?>/route_finder.php?step=detail&route_type=<?= h($r['route_type']) ?>&route_id=<?= $r['route_type'] === 'bus' ? $r['route_id'] : $r['temp_route_id'] ?>&from=<?= urlencode($from) ?>&to=<?= urlencode($to) ?>" class="btn btn-outline-secondary btn-sm">상세</a>
-                <button type="button" class="btn btn-gilaime-primary btn-sm" disabled title="Phase 2 지도 뷰에서 제공 예정">안내시작</button>
+                <button type="button" class="btn btn-sm g-route-naver-btn g-route-guide-start-btn" disabled title="Phase 2 지도 뷰에서 제공 예정"><span class="g-route-guide-icon"><svg class="g-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="<?= APP_BASE ?>/public/assets/icons/gilaime_nav.svg#icon-bus"></use></svg></span>바로 안내시작</button>
               </div>
             </div>
           <?php endforeach; ?>
@@ -478,7 +547,7 @@ require_once __DIR__ . '/../../app/inc/user/user_layout_start.php';
           <?php endif; ?>
           <?php if (!empty($detailRoute['headway_min'])): ?> · 배차 <?= h($detailRoute['headway_min']) ?><?php endif; ?>
         </p>
-        <a href="<?= $base ?>/route_finder.php?step=result&from=<?= urlencode($from) ?>&to=<?= urlencode($to) ?>&include_shuttle=<?= $includeShuttle ? '1' : '0' ?>" class="btn btn-outline-secondary btn-sm mt-2">경로 결과로 돌아가기</a>
+        <a href="<?= $base ?>/route_finder.php?step=result&from=<?= urlencode($from) ?>&to=<?= urlencode($to) ?>&include_shuttle=<?= $includeShuttle ? '1' : '0' ?>&apply_issue_policy=<?= $applyIssuePolicy ? '1' : '0' ?><?= $issueId > 0 ? '&issue_id=' . (int)$issueId : '' ?>" class="btn btn-outline-secondary btn-sm mt-2">경로 결과로 돌아가기</a>
       </div>
     </div>
     <?php elseif ($step === 'detail' && !$detailRoute): ?>

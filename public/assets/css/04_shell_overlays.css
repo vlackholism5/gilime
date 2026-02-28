@@ -1,51 +1,218 @@
-/* 04_shell_overlays.css */
-.g-topbar{
-  position:absolute;
-  left: var(--s-16);
-  right: var(--s-16);
-  top: var(--s-16);
-  z-index: var(--z-overlay);
-  display:flex;
-  gap: var(--s-12);
-  align-items:center;
-}
-
-.g-searchbar{
-  flex:1;
-  height: 48px;
-  border-radius: 24px;
-  background: var(--g-white);
-  border: 1px solid var(--g-border);
-  box-shadow: var(--g-shadow);
-  display:flex;
-  align-items:center;
-  padding: 0 var(--s-16);
-}
-
-/* 
- * [G1-HOME-STABILITY] Phase 3: Overlay Locks 
- * LOCK-OV-03: Overlay Scroll & Interaction Lock
+/* public/assets/css/05_components_core.css
+ * Core components (LOCK)
+ * - No hard-coded HEX / rgba()
+ * - Token-only
  */
 
-body.is-overlay-open {
-  overflow: hidden; /* Lock body scroll */
+/* Card */
+.g-card{
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--outline);
+  box-shadow: var(--shadow-1);
 }
 
-.g-search-overlay {
+/* Chip (generic) */
+.g-chip{
+  height: var(--h-chip);
+  border-radius: var(--r-pill);
+  padding: 0 var(--sp-2);
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  display:inline-flex;
+  align-items:center;
+  gap: var(--sp-2);
+}
+
+/* Home top chips uses .g-chip-btn */
+.g-chip-btn{
+  height: var(--h-chip);
+  border-radius: var(--r-pill);
+  padding: 0 var(--sp-2);
+  background: var(--surface-weak);
+  border: 1px solid var(--outline);
+  color: var(--text);
+  font: var(--tx-body-sm);
+}
+.g-chip-btn.active{
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px var(--brand-ring);
+}
+
+/* Primary button — 라임 배경 시 공통: 흰색 글씨·흰색 아이콘 */
+.g-btn-primary{
+  height: var(--h-cta);
+  border-radius: var(--r-button);
+  border: 1px solid transparent;
+  background: var(--brand);
+  color: var(--on-brand);
+  font: var(--tx-body-md);
+  font-weight: 700;
+}
+.g-btn-primary:hover,
+.g-btn-primary:active,
+.g-btn-primary:visited { color: var(--on-brand); }
+.g-btn-primary:active{ background: var(--brand-press); }
+.g-btn-primary .g-icon-svg{ fill: var(--on-brand); }
+
+/* =========================
+ * Bootstrap class compat (home.php 최소 변경)
+ * ========================= */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-md);
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  color: var(--text);
+  font: var(--tx-body-sm);
+  text-decoration:none;
+}
+.btn-sm{ min-height: 44px; height: 44px; }
+
+.btn-primary,
+.btn-gilaime-primary{
+  background: var(--brand);
+  border-color: transparent;
+  color: var(--on-brand);
+  font: var(--tx-body-sm);
+  font-weight: 700;
+  /* TODO(TYPO): font-weight만 토큰으로 통합 시 레이아웃 검증 필요 */
+}
+.btn-outline-secondary{
+  background: var(--surface);
+  border-color: var(--outline);
+  color: var(--text);
+}
+.badge.bg-gilaime-primary{
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+/* SVG sizing (sprite) */
+.g-icon-svg{
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  flex: 0 0 auto;
+}
+
+/* =========================
+ * Search Overlay (shell)
+ * - Token-only, no HEX/rgba
+ * ========================= */
+/* G1-HOME: Sheet height constants (LOCK) */
+:root {
+  --topbar-h: 56px;
+  --sheet-collapsed: 32px;
+  --sheet-half: 50vh;
+  --sheet-full: calc(100vh - var(--topbar-h));
+}
+
+/* SoT14: Overlay + pointer-events scope lock. No global pointer-events on body; only map + sheet when overlay open. */
+#g-home-search-overlay.g-search-overlay,
+#g-home-search-overlay.g-overlay {
+  display: none;
   position: fixed;
   inset: 0;
-  z-index: 2000; /* Above map and sheet */
-  background: var(--g-white);
-  overflow-y: auto;
-  /* display is managed by JS (flex/none) */
+  z-index: var(--z-overlay-top);
+  background: var(--surface);
+  flex-direction: column;
 }
-
-/* Block bottom sheet interactions when overlay is open */
-body.is-overlay-open .g-home-bottom-sheet {
-  pointer-events: none;
+#g-home-search-overlay[aria-hidden="false"] { display: flex; }
+body.is-overlay-open { overflow: hidden; }
+body.is-overlay-open #g-home-bottom-sheet { pointer-events: none; }
+body.is-overlay-open #g-home-map { pointer-events: none; }
+.g-search-overlay-inner {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-3);
+  gap: var(--sp-2);
 }
-
-/* Ensure overlay itself remains interactive */
-.g-search-overlay {
-  pointer-events: auto;
+/* 한 줄: 검색창(pill) + 닫기, 메인과 동일한 검색창 스타일 */
+.g-overlay-header-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.g-overlay-header-row .g-search-mode-wrap {
+  flex: 1;
+  min-width: 0;
+}
+.g-overlay-searchbar-inner.g-home-searchbar {
+  min-height: 54px;
+  position: relative;
+}
+.g-overlay-searchbar-inner .g-search-input-inline {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  min-height: 0;
+  font: var(--tx-body-lg);
+  font-weight: 600;
+  color: var(--text);
+}
+.g-overlay-searchbar-inner .g-search-input-inline::placeholder {
+  color: var(--muted);
+}
+.g-search-close {
+  flex-shrink: 0;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  font: var(--tx-body-sm);
+  color: var(--text);
+}
+.g-overlay-header-row .g-search-close {
+  align-self: center;
+}
+.g-search-input-wrap { margin: 0; }
+.g-search-input {
+  width: 100%;
+  min-height: 54px;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-search);
+  font: var(--tx-body-lg);
+  font-weight: 600;
+  background: var(--surface-96);
+  color: var(--text);
+  box-shadow: var(--shadow-4);
+}
+.g-search-input::placeholder {
+  color: var(--muted);
+}
+.g-search-recent,
+.g-search-route-panel {
+  padding: var(--sp-2) 0;
+}
+.g-search-route-panel .g-autocomplete-wrap { margin-bottom: var(--sp-2); }
+.g-search-route-panel .g-route-input {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--outline);
+  border-radius: var(--r-md);
+  font: var(--tx-body-sm);
+}
+.g-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  border: 0;
 }

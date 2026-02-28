@@ -96,6 +96,33 @@
     }).addTo(map);
   }
 
+  /** Catmull-Rom 스플라인으로 구간당 보간점 추가 — 곡선 폴리라인용 */
+  function smoothPolyline(points, numPerSegment) {
+    if (!points || points.length < 2) return points || [];
+    numPerSegment = Math.max(1, Math.min(20, numPerSegment || 8));
+    var out = [];
+    var n = points.length;
+    for (var i = 0; i < n - 1; i++) {
+      var p0 = points[i - 1] || points[0];
+      var p1 = points[i];
+      var p2 = points[i + 1];
+      var p3 = points[i + 2] || points[n - 1];
+      var lat0 = p0[0], lng0 = p0[1];
+      var lat1 = p1[0], lng1 = p1[1];
+      var lat2 = p2[0], lng2 = p2[1];
+      var lat3 = p3[0], lng3 = p3[1];
+      for (var k = 0; k < numPerSegment; k++) {
+        var t = k / numPerSegment;
+        var t2 = t * t, t3 = t2 * t;
+        var lat = 0.5 * (2 * lat1 + (-lat0 + lat2) * t + (2 * lat0 - 5 * lat1 + 4 * lat2 - lat3) * t2 + (-lat0 + 3 * lat1 - 3 * lat2 + lat3) * t3);
+        var lng = 0.5 * (2 * lng1 + (-lng0 + lng2) * t + (2 * lng0 - 5 * lng1 + 4 * lng2 - lng3) * t2 + (-lng0 + 3 * lng1 - 3 * lng2 + lng3) * t3);
+        out.push([lat, lng]);
+      }
+    }
+    out.push(points[n - 1]);
+    return out;
+  }
+
   function drawRouteOptions(routeOptions, fromLatLng, toLatLng) {
     routeLines.forEach(function (line) { map.removeLayer(line); });
     routeLines = [];
@@ -104,7 +131,12 @@
       return;
     }
     routeOptions.forEach(function (r, idx) {
-      var line = createOffsetLine(fromLatLng, toLatLng, idx, routeOptions.length);
+      var line;
+      if (Array.isArray(r.shape) && r.shape.length >= 2) {
+        line = smoothPolyline(r.shape, 8);
+      } else {
+        line = createOffsetLine(fromLatLng, toLatLng, idx, routeOptions.length);
+      }
       var color = (r.route_type === 'shuttle_temp') ? '#7c3aed' : '#2563eb';
       var poly = L.polyline(line, {
         color: color,
@@ -139,6 +171,26 @@
         opacity: i === idx ? 0.92 : 0.35
       });
     });
+    fitMapToRoute(idx);
+  }
+
+  /** 선택한 경로 카드에 맞춰 지도 뷰를 해당 polyline 기준으로 자동 센터(페이지 이동 없음) */
+  function fitMapToRoute(idx) {
+    if (!map) return;
+    var bounds = [];
+    if (markerFrom) bounds.push(markerFrom.getLatLng());
+    if (markerTo) bounds.push(markerTo.getLatLng());
+    if (routeLines[idx] && routeLines[idx].getBounds) {
+      var b = routeLines[idx].getBounds();
+      if (b && b.isValid()) bounds.push(b.getSouthWest(), b.getNorthEast());
+    }
+    if (bounds.length === 0) return;
+    var latLngBounds = L.latLngBounds(bounds);
+    if (bounds.length === 1) {
+      map.setView(bounds[0], 15);
+    } else {
+      map.fitBounds(latLngBounds, { padding: [40, 40], maxZoom: 14 });
+    }
   }
 
   function fitMapToMarkers() {

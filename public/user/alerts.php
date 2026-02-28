@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../app/inc/config/config.php';
 require_once __DIR__ . '/../../app/inc/auth/user_session.php';
 require_once __DIR__ . '/../../app/inc/alert/alert_delivery.php';
+require_once __DIR__ . '/../../app/inc/design_system_css.php';
 
 $pdo = pdo();
 $userId = user_session_user_id();
@@ -93,21 +94,21 @@ $qNext = array_merge($q, ['page' => (string)($page + 1)]);
   <meta charset="utf-8" />
   <title>GILIME - 구독 노선 알림</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="<?= APP_BASE ?>/public/assets/css/gilaime_ui.css" />
+  <?= design_system_css_links(false) ?>
 </head>
 <body class="gilaime-app">
   <main class="container-fluid py-4">
   <nav class="nav g-topnav mb-3">
     <a class="nav-link" href="<?= $base ?>/home.php">홈</a>
-    <a class="nav-link" href="<?= $base ?>/issues.php">이슈</a>
+    <a class="nav-link" href="<?= $base ?>/home.php?sheet=issue_list">이슈</a>
     <a class="nav-link" href="<?= $base ?>/route_finder.php">길찾기</a>
-    <a class="nav-link active" href="<?= $base ?>/my_routes.php">마이노선</a>
+    <a class="nav-link active" href="<?= $base ?>/home.php?sheet=saved">마이노선</a>
   </nav>
 
   <div class="g-page-head mb-3">
     <h1>구독 노선 알림</h1>
     <p class="helper mb-0">구독한 노선의 변경·업데이트 알림을 확인합니다.</p>
-    <a href="<?= $base ?>/my_routes.php" class="btn btn-outline-secondary btn-sm mt-1">마이노선으로</a>
+    <a href="<?= $base ?>/home.php?sheet=saved" class="btn btn-outline-secondary btn-sm mt-1">마이노선으로</a>
   </div>
   <details class="kbd-help mb-3">
     <summary>단축키 안내</summary>

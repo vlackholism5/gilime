@@ -1,0 +1,193 @@
+/* public/assets/css/09_user_shell.css
+ * User-only mobile-web app shell: fixed-width frame on desktop, full-width on small.
+ * Load ONLY on user pages (user_layout_start); do NOT include on admin.
+ * - body.is-user: neutral fallback
+ * - .g-app-shell: lime gradient + centers the viewport
+ * - .g-app-viewport: glassmorphism card (max 430px); fixed elements anchor here
+ *
+ * 모바일 사이즈 조정:
+ * 1) 뷰포트 최대 너비: --g-shell-viewport-max (기본 430px). 더 넓게 쓰려면 480px 등으로 변경.
+ * 2) 모바일 전환 시점: 아래 @media (max-width: 430px)에서 430을 480 등으로 바꾸면 그 이하에서 full width.
+ * 3) 텍스트 한 줄: 380px 이하에서 하단 nav·검색창·시트 탭에 작은 폰트 + nowrap·ellipsis 적용.
+ */
+
+:root {
+  /* 데스크톱에서 앱 프레임 최대 너비 (모바일은 이 아래에서 full width) */
+  --g-shell-viewport-max: 720px;
+  /* 이 너비 이하를 "모바일"로 간주 */
+  --g-shell-breakpoint: 430px;
+}
+
+body.is-user {
+  background: var(--c-primary, #66d400);
+}
+
+body.is-user .g-app-shell {
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  /* 라임 컬러 그라데이션 배경 (기본) */
+  background: linear-gradient(160deg,
+    #b8ed6a 0%,
+    #8fdc2a 25%,
+    var(--c-primary, #66d400) 50%,
+    var(--c-primary-press, #58bf00) 100%);
+  background-attachment: fixed;
+}
+
+/* 배경 스타일: iOS — Apple iOS 설정 앱 느낌의 회색 그라데이션 */
+body.is-user[data-shell-bg="ios"] {
+  background: #e5e5ea;
+}
+body.is-user[data-shell-bg="ios"] .g-app-shell {
+  background: linear-gradient(180deg, #f2f2f7 0%, #e5e5ea 50%, #d1d1d6 100%);
+  background-attachment: fixed;
+}
+
+body.is-user .g-app-viewport {
+  width: 100%;
+  max-width: var(--g-shell-viewport-max);
+  min-height: 100dvh;
+  /* 글래스모피즘: 반투명 + 블러 */
+  background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  /* Containing block for fixed bottom nav and bottom sheet so they stay inside the frame */
+  transform: translateZ(0);
+}
+
+/* 모바일: 430px 이하에서 full width (비율 조정 시 이 숫자 또는 --g-shell-viewport-max 변경) */
+@media (max-width: 430px) {
+  body.is-user .g-app-viewport {
+    max-width: none;
+  }
+}
+
+/* 좁은 화면: 툴팁 라벨 한 줄 유지(호버 시만 표시), nav 높이는 --g-bottom-nav-h 사용 */
+@media (max-width: 380px) {
+  body.is-user .g-app-viewport .g-bottom-nav .g-nav-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+  }
+  body.is-user .g-app-viewport .g-home-searchbar span,
+  body.is-user .g-app-viewport #g-home-search-pill-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.is-user .g-app-viewport .g-bottom-nav a,
+  body.is-user .g-app-viewport .g-bottom-nav button.g-nav-item {
+    font-size: 12px;
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+  body.is-user .g-app-viewport .g-home-searchbar {
+    min-height: 48px;
+    padding-left: var(--sp-2);
+    padding-right: var(--sp-2);
+  }
+  body.is-user .g-app-viewport .g-home-searchbar span {
+    font-size: 13px;
+  }
+  body.is-user .g-app-viewport .g-home-main-tabs button {
+    font-size: 12px;
+    padding-left: var(--sp-2);
+    padding-right: var(--sp-2);
+  }
+}
+
+/* Viewport fills shell; main fills viewport for map/sheet layout */
+body.is-user .g-app-viewport > main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Leaflet map container: fill available area inside viewport, no overflow */
+body.is-user .g-app-viewport .g-home-map-shell {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+body.is-user .g-app-viewport #g-home-map,
+body.is-user .g-app-viewport .leaflet-container {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Safe-area: bottom nav and sheet attached to frame bottom */
+body.is-user .g-app-viewport .g-bottom-nav {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Sheet already has padding-bottom in 03_shell_map; ensure it stays within viewport */
+body.is-user .g-app-viewport #g-home-bottom-sheet.g-home-bottom-sheet {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ==============================
+ * 사이드바: 배경 스타일 설정 영역 (버튼 공통 규칙 적용)
+ * ============================== */
+.g-drawer-section {
+  margin-top: var(--sp-4);
+  padding: var(--sp-2) var(--sp-3);
+  border-top: 1px solid var(--outline);
+}
+.g-drawer-section-title {
+  display: block;
+  font: var(--tx-body-sm);
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: var(--sp-2);
+}
+.g-drawer-bg-options {
+  display: flex;
+  gap: var(--sp-2);
+}
+/* 버튼 공통 규칙: --h-cta, --r-button, .btn / .btn-outline-secondary 스타일 */
+.g-drawer-bg-opt {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--h-cta);
+  height: var(--h-cta);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--outline);
+  border-radius: var(--r-button);
+  background: var(--surface);
+  color: var(--text);
+  font: var(--tx-body-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.g-drawer-bg-opt:hover {
+  background: var(--surface-96);
+  border-color: var(--line);
+}
+/* 선택 시 .btn-primary 동일: 라임 배경 + 흰색 글씨 (--on-brand) */
+.g-drawer-bg-opt[aria-pressed="true"],
+.g-drawer-bg-opt.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+  font-weight: 700;
+}
+.g-drawer-bg-opt[aria-pressed="true"]:active,
+.g-drawer-bg-opt.active:active {
+  background: var(--brand-press);
+  border-color: var(--brand-press);
+}

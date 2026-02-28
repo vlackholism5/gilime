@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../app/inc/config/config.php';
 require_once __DIR__ . '/../../app/inc/auth/user_session.php';
+require_once __DIR__ . '/../../app/inc/design_system_css.php';
 
 $base = APP_BASE . '/user';
 $pdo = pdo();
@@ -36,13 +37,13 @@ function h(string $s): string {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GILIME - 공지/이벤트</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="<?= APP_BASE ?>/public/assets/css/gilaime_ui.css" />
+  <?= design_system_css_links(false) ?>
 </head>
 <body class="gilaime-app">
   <main class="container-fluid py-4">
     <nav class="nav g-topnav mb-3">
       <a class="nav-link" href="<?= $base ?>/home.php">홈</a>
-      <a class="nav-link" href="<?= $base ?>/issues.php">이슈</a>
+      <a class="nav-link" href="<?= $base ?>/home.php?sheet=issue_list">이슈</a>
       <a class="nav-link" href="<?= $base ?>/route_finder.php">길찾기</a>
       <a class="nav-link active" href="<?= $base ?>/notices.php">공지/이벤트</a>
     </nav>

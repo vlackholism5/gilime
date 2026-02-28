@@ -24,9 +24,11 @@
 
     const options = Object.assign({
       collapsedVisible: 64,      // px
-      halfRatio: 0.58,           // viewport ratio (visible height)
-      fullRatio: 0.78,           // viewport ratio (visible height)
-      velocityThreshold: 0.45    // px/ms
+      halfRatio: 0.42,           // viewport ratio (visible height)
+      fullRatio: 0.86,           // viewport ratio (visible height)
+      velocityThreshold: 0.45,   // px/ms
+      dragThresholdPx: 60,       // SoT14: up -60 → next state, down +60 → prev state
+      onStateChange: null        // optional: function(state) when state changes (drag or applyState)
     }, opts || {});
 
     const STATE = {
@@ -75,6 +77,7 @@
       const ty = tyFromVisible(visible, detents);
       sheetEl.style.setProperty("--g-sheet-ty", ty + "px");
       sheetEl.dataset.sheetState = state;
+      if (typeof options.onStateChange === "function") options.onStateChange(state);
     }
 
     function nearestStateByTy(ty, detents) {
@@ -146,16 +149,24 @@
 
       detents = computeDetents();
       const endTy = currentTy();
+      const dy = lastY - startY;
+      const threshold = Math.abs(options.dragThresholdPx || 60);
 
-      // estimate velocity using last move segment if possible
-      const y = (e.changedTouches ? e.changedTouches[0].clientY : (e.clientY || lastY));
-      const t = nowMs();
-      const dt = Math.max(1, t - lastT);
-      const v = (y - lastY) / dt; // px/ms (down positive)
-
-      const near = nearestStateByTy(endTy, detents);
-      const picked = pickByVelocity(v, near);
-      applyState(picked, detents);
+      let nextState;
+      const cur = sheetEl.dataset.sheetState || STATE.HALF;
+      if (dy <= -threshold) {
+        nextState = cur === STATE.COLLAPSED ? STATE.HALF : cur === STATE.HALF ? STATE.FULL : STATE.FULL;
+      } else if (dy >= threshold) {
+        nextState = cur === STATE.FULL ? STATE.HALF : cur === STATE.HALF ? STATE.COLLAPSED : STATE.COLLAPSED;
+      } else {
+        const near = nearestStateByTy(endTy, detents);
+        const y = (e.changedTouches ? e.changedTouches[0].clientY : (e.clientY || lastY));
+        const t = nowMs();
+        const dt = Math.max(1, t - lastT);
+        const v = dt > 0 ? (y - lastY) / dt : 0;
+        nextState = pickByVelocity(v, near);
+      }
+      applyState(nextState, detents);
     }
 
     // listeners
@@ -174,6 +185,13 @@
       applyState(s, detents);
     });
 
-    return { applyState };
+    /** Public API: apply state by name. Recomputes detents internally. */
+    function applyStatePublic(state) {
+      detents = computeDetents();
+      const s = state === "collapsed" ? STATE.COLLAPSED : state === "full" ? STATE.FULL : STATE.HALF;
+      applyState(s, detents);
+    }
+
+    return { applyState: applyStatePublic };
   };
 })();

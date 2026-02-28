@@ -78,10 +78,45 @@
     });
   }
 
+  /** 1번 화면: 최근검색 / 셔틀버스 탭 전환 */
+  function initPreSearchTabs() {
+    var tabs = document.querySelectorAll('.g-route-pre-tab[data-route-tab]');
+    var panels = document.querySelectorAll('.g-route-tab-panel[data-route-panel]');
+    if (tabs.length === 0 || panels.length === 0) return;
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var panelId = tab.getAttribute('data-route-tab');
+        tabs.forEach(function (t) {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+        });
+        tab.classList.add('active');
+        panels.forEach(function (p) {
+          var show = p.getAttribute('data-route-panel') === panelId;
+          p.setAttribute('aria-hidden', show ? 'false' : 'true');
+          p.style.display = show ? '' : 'none';
+        });
+      });
+    });
+  }
+
+  /** 상단 폼: 임시 셔틀 포함 체크 시 라벨에 ✔ 표시 */
+  function initIncludeShuttleLabel() {
+    var cb = document.getElementById('include_shuttle');
+    var labelSpan = document.querySelector('.g-route-option-text');
+    if (!cb || !labelSpan) return;
+    function updateLabel() {
+      labelSpan.textContent = (cb.checked ? '✔ ' : '') + '임시 셔틀 포함';
+    }
+    cb.addEventListener('change', updateLabel);
+  }
+
   function init() {
     initBottomSheet();
     initSortModal();
     initRouteCardSelection();
+    initPreSearchTabs();
+    initIncludeShuttleLabel();
   }
 
   if (document.readyState === 'loading') {

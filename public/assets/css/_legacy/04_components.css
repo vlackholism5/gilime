@@ -387,6 +387,92 @@ textarea:focus-visible {
   border-radius: 12px;
   min-height: 44px;
 }
+
+/* 1번·2번: 상단 고정 영역 (경로 검색 버튼 누르기 전/후 동일) */
+.g-route-finder-header.g-route-form-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  margin-bottom: 0.75rem;
+  background: var(--g-white, #fff);
+  padding-bottom: 0.25rem;
+}
+.g-route-form-sticky-inner .g-route-input-row-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.g-route-form-sticky-inner .g-route-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 0.6rem;
+}
+.g-route-form-sticky-inner .g-route-dot-from {
+  background: var(--brand, var(--gilaime-lime-600, #66d400));
+}
+.g-route-form-sticky-inner .g-route-dot-to {
+  background: var(--c-error, #e53935);
+}
+.g-route-form-sticky-inner .g-route-input-cell {
+  flex: 1;
+  min-width: 0;
+}
+.g-route-close-link {
+  text-decoration: none;
+}
+.g-route-close-link:hover {
+  text-decoration: underline;
+}
+.g-route-search-btn {
+  border-radius: var(--r-button, 12px);
+}
+
+/* 1번: 검색 전 하단 — 최근검색 / 셔틀버스 탭 */
+.g-route-pre-search-panel .g-route-pre-search-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--gilaime-border);
+}
+.g-route-pre-search-panel .g-route-pre-tab {
+  border: 0;
+  background: transparent;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--g-slate-500);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+.g-route-pre-search-panel .g-route-pre-tab:hover {
+  color: var(--g-slate-700);
+}
+.g-route-pre-search-panel .g-route-pre-tab.active {
+  color: var(--g-slate-900);
+  border-bottom-color: var(--g-slate-900);
+}
+.g-route-tab-panel[aria-hidden="true"] {
+  display: none !important;
+}
+.g-route-recent-item:last-child {
+  border-bottom: none !important;
+}
+
+/* 2번: 경로 결과 — 임시셔틀 이용가능 배너 */
+.g-route-shuttle-available-banner {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--r-md, 12px);
+  background: var(--brand-surface, rgba(102, 212, 0, 0.12));
+  border: 1px solid var(--brand-border, rgba(102, 212, 0, 0.35));
+}
+.g-route-shuttle-available-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text, var(--g-slate-800));
+}
 .g-route-map {
   height: 380px;
 }

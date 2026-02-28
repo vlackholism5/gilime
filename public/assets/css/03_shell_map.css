@@ -1,5 +1,10 @@
-/* 03_shell_map.css */
-.g-map-shell{
+/* public/assets/css/03_shell_map.css
+ * Map shell + BottomSheet base (LOCK)
+ * - BottomSheet uses translateY(var(--g-sheet-ty)) aligned with JS detents.
+ */
+
+.g-map-shell,
+.g-home-map-shell{
   position: relative;
   width: 100%;
   height: 100vh;
@@ -12,60 +17,161 @@
   z-index: var(--z-map);
 }
 
+/* 로딩 오버레이: 지도 위에 표시, map whenReady 후 JS에서 display:none */
+#g-home-map-loading.g-home-map-loading {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-map) + 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+  background: rgba(255, 255, 255, 0.92);
+  font: var(--tx-body-sm);
+  color: var(--text);
+  pointer-events: none;
+}
+#g-home-map-loading[aria-hidden="true"] {
+  display: none !important;
+}
+
 /* right-side floating stack (naver-like) */
 .g-fab-stack{
   position: absolute;
-  right: var(--s-16);
-  bottom: calc(var(--sheet-collapsed) + var(--s-16));
+  right: var(--sp-3);
+  bottom: calc(var(--sheet-collapsed-visible) + var(--sp-3));
   z-index: var(--z-fab);
   display:flex;
   flex-direction:column;
-  gap: var(--s-12);
+  gap: var(--sp-2);
 }
 
 .g-fab{
   width: 44px;
   height: 44px;
-  border-radius: 22px;
+  border-radius: var(--r-pill);
   background: var(--g-white);
   border: 1px solid var(--g-border);
   box-shadow: var(--g-shadow);
 }
 
-/* === MAP FIX (Leaflet stability) === */
+/* Leaflet stability */
+html, body { height: 100%; }
 
-html, body {
-  height: 100%;
-}
-
-.g-home-map-page {
-  height: 100vh;
-  overflow: hidden;
-}
-
-.g-home-map-shell {
-  position: relative;
-  height: 100%;
-}
-
-#g-home-map {
-  position: absolute;
-  inset: 0;
-  z-index: var(--z-map);
-}
-
-.leaflet-container {
+.leaflet-container{
   width: 100%;
   height: 100%;
 }
 
-/* ===== LOCK: Leaflet stability ===== */
-
-.leaflet-container img {
+.leaflet-container img{
   max-width: none !important;
 }
 
 #g-home-map,
-.leaflet-container {
+.leaflet-container{
   overflow: hidden;
+}
+
+/* 선택 장소 마커: 그림자 + 그린라이트(브랜드 컬러 발광) */
+.g-gilime-pin {
+  filter:
+    drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25))
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15))
+    drop-shadow(0 0 16px rgba(102, 212, 0, 0.75))
+    drop-shadow(0 0 32px rgba(102, 212, 0, 0.5))
+    drop-shadow(0 0 48px rgba(102, 212, 0, 0.3));
+}
+
+/* ==============================
+ * BottomSheet base (LOCK)
+ * ============================== */
+#g-home-bottom-sheet.g-home-bottom-sheet{
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-sheet);
+  background: var(--surface);
+  border-top-left-radius: var(--r-sheet);
+  border-top-right-radius: var(--r-sheet);
+  box-shadow: var(--shadow-sheet);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+
+  /* JS detents uses fullRatio=0.86 => default height 86vh */
+  height: 86vh;
+
+  /* critical: drag uses CSS var */
+  transform: translateY(var(--g-sheet-ty));
+  transition: transform 250ms ease-out;
+  will-change: transform;
+}
+
+/* Naver-like: handle + tabs fixed; only this content scrolls */
+#g-home-bottom-sheet .g-home-sheet-handle,
+#g-home-bottom-sheet #g-sheet-tabs {
+  flex-shrink: 0;
+}
+/* Content inset: Apple HIG / 4px grid — 좌우 16px, 제목/리스트가 벽에 붙지 않도록 */
+#g-home-bottom-sheet .g-home-sheet-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--sp-2) var(--sp-3) 0 var(--sp-3);
+  box-sizing: border-box;
+}
+#g-home-bottom-sheet .g-home-panel {
+  overflow: visible;
+}
+#g-home-bottom-sheet .g-home-panel:not(.active) {
+  display: none;
+}
+
+/* state classes are still used as semantic markers (JS also sets them) */
+#g-home-bottom-sheet.is-collapsed{ }
+#g-home-bottom-sheet.is-half{ }
+#g-home-bottom-sheet.is-full{ }
+
+/* layering */
+.g-home-map { z-index: var(--z-map); }
+.g-home-map-top { z-index: var(--z-overlays); }
+
+/* Demo only (debug=1): shuttle temp route selector panel — floats on map */
+.g-debug-shuttle-temp-panel {
+  position: absolute;
+  right: var(--sp-3);
+  bottom: calc(var(--sheet-collapsed-visible, 80px) + var(--sp-3));
+  z-index: calc(var(--z-map) + 2);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  background: var(--surface);
+  border-radius: var(--r-button);
+  box-shadow: var(--g-shadow);
+  font: var(--tx-body-sm);
+}
+.g-debug-shuttle-temp-panel label { margin: 0; }
+.g-debug-shuttle-temp-panel select {
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-input);
+  border: 1px solid var(--g-border);
+}
+.g-debug-shuttle-temp-panel button {
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-button);
+  border: 1px solid var(--g-border);
+  background: var(--surface);
+  cursor: pointer;
+}
+.g-shuttle-temp-marker .g-route-marker-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f97316;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
 }
