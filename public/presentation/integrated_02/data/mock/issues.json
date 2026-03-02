@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "items": [
+    {
+      "id": 1,
+      "event_type": "strike",
+      "title": "서울 버스파업 D-1",
+      "body": "서울 시내버스 파업 예고. 지하철 172회 증회·셔틀버스 670여대 투입.",
+      "summary": "서울 시내버스 파업 예고. 지하철 172회 증회·셔틀버스 670여대 투입.",
+      "route_label": "영등포 임시1번",
+      "thumbnail_url": null,
+      "scope_label": "영등포 임시1번",
+      "has_shuttle": true,
+      "published_at": "2025-02-20T10:00:00+09:00"
+    },
+    {
+      "id": 2,
+      "event_type": "event",
+      "title": "서울 시내버스 파업 예고",
+      "body": "일부 노선 임시 셔틀 운영.",
+      "summary": "일부 노선 임시 셔틀 운영.",
+      "route_label": null,
+      "thumbnail_url": null,
+      "scope_label": "event",
+      "has_shuttle": false,
+      "published_at": "2025-02-19T09:00:00+09:00"
+    }
+  ]
+}

@@ -10,8 +10,8 @@ Base URL 예: `http://localhost/gilime_mvp_01/public/api/index.php` (path 쿼리
 
 ## 사전 조건
 
-- v0.8-03 migration 적용: `sql/migrations/v0.8-03_gilime_admin_core.sql`
-- Admin API 호출 시 `X-ADMIN-TOKEN` 헤더 필요 (미제공 시 403)
+- v0.8-03, v0.9-01 migrations 적용 (issues.issue_context_id, issue_targets, SoT 15 LOCK)
+- Admin API: `X-Admin-Session` 헤더 또는 `gilaime_admin_session` 쿠키 필요 (미제공 시 401)
 
 ---
 
@@ -33,34 +33,58 @@ curl -s "http://localhost/gilime_mvp_01/public/api/index.php?path=v1/issues"
 
 기대: 200, `data.issues` (배열)
 
-### v1/admin/issues (Admin — 목록, X-ADMIN-TOKEN 필요)
+### v1/admin/issues (Admin — 목록, X-Admin-Session 필요)
 
 ```bash
-curl -s -H "X-ADMIN-TOKEN: your-token" "http://localhost/gilime_mvp_01/public/api/index.php?path=v1/admin/issues"
+curl -s -H "X-Admin-Session: stub-session" "http://localhost/gilime_mvp_01/public/api/index.php?path=v1/admin/issues"
 ```
 
-기대: 200, `data.issues`. 토큰 없으면 403.
+기대: 200, `data.issues` (각 항목에 `issue_context_id` string). 세션 없으면 401.
 
-### v1/admin/issues (Admin — 생성)
+### v1/admin/issues (Admin — 생성, draft)
 
 ```bash
-curl -s -X POST -H "Content-Type: application/json" -H "X-ADMIN-TOKEN: your-token" \
+curl -s -X POST -H "Content-Type: application/json" -H "X-Admin-Session: stub-session" \
   -d "{\"title\":\"Test issue\",\"severity\":\"medium\"}" \
   "http://localhost/gilime_mvp_01/public/api/index.php?path=v1/admin/issues"
 ```
 
-기대: 201, `data.id`, `data.status: "draft"`
+기대: 201, `data.issue_context_id` (string), `data.status: "draft"`, `meta.trace_id`
 
-### v1/admin/issues/{id}/activate | deactivate
+### v1/admin/issues/{issue_context_id} (단건 조회 · 수정)
 
 ```bash
-# 활성화 (title, start_at, end_at 있으면 200)
-curl -s -X POST -H "X-ADMIN-TOKEN: your-token" \
-  "http://localhost/gilime_mvp_01/public/api/index.php?path=v1/admin/issues/1/activate"
+# 조회 (issue_context_id는 문자열, 예: iss_xxx 또는 legacy-1)
+curl -s -H "X-Admin-Session: stub-session" "http://localhost/gilime_mvp_01/public/api/index.php?path=v1/admin/issues/iss_abc123def4567890"
 
-# 비활성화
-curl -s -X POST -H "X-ADMIN-TOKEN: your-token" \
-  "http://localhost/gilime_mvp_01/public/api/index.php?path=v1/admin/issues/1/deactivate"
+# 수정 (draft/approved만; active/archived는 400)
+curl -s -X PUT -H "Content-Type: application/json" -H "X-Admin-Session: stub-session" \
+  -d "{\"title\":\"Updated title\"}" \
+  "http://localhost/gilime_mvp_01/public/api/index.php?path=v1/admin/issues/iss_abc123def4567890"
+```
+
+### v1/admin/issues/{issue_context_id}/transition (approve | activate | archive)
+
+```bash
+curl -s -X POST -H "Content-Type: application/json" -H "X-Admin-Session: stub-session" \
+  -d "{\"action\":\"approve\"}" \
+  "http://localhost/gilime_mvp_01/public/api/index.php?path=v1/admin/issues/iss_abc123def4567890/transition"
+```
+
+### v1/admin/issues/{issue_context_id}/targets (목록 · 추가 · 삭제)
+
+```bash
+# 목록
+curl -s -H "X-Admin-Session: stub-session" "http://localhost/gilime_mvp_01/public/api/index.php?path=v1/admin/issues/iss_abc123def4567890/targets"
+
+# 추가 (target_type: route|line|station 만 허용)
+curl -s -X POST -H "Content-Type: application/json" -H "X-Admin-Session: stub-session" \
+  -d "{\"target_type\":\"line\",\"target_id\":\"2\",\"policy_type\":\"penalty\",\"severity\":\"medium\"}" \
+  "http://localhost/gilime_mvp_01/public/api/index.php?path=v1/admin/issues/iss_abc123def4567890/targets"
+
+# 삭제 (id = target 행 id)
+curl -s -X DELETE -H "X-Admin-Session: stub-session" \
+  "http://localhost/gilime_mvp_01/public/api/index.php?path=v1/admin/issues/iss_abc123def4567890/targets/1"
 ```
 
 ### v1/admin/shuttles/routes (목록 / 생성)

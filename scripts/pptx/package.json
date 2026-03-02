@@ -1,0 +1,13 @@
+{
+  "name": "gilime-pptx-export",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Export DX deck 02_26 to PPTX using PptxGenJS",
+  "main": "export_dx_deck_0226.js",
+  "scripts": {
+    "export": "node export_dx_deck_0226.js"
+  },
+  "dependencies": {
+    "pptxgenjs": "^3.12.0"
+  }
+}

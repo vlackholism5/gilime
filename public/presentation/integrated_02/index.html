@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GILIME — 유저 화면 시나리오 기반 데모 시연</title>
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="deck.css" />
+  <link rel="stylesheet" href="demo/demo-screens.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/reveal.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/theme/white.css" />
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- 1-1. 타이틀 -->
+      <section>
+        <h1>GILIME</h1>
+        <p class="deck-subtitle">유저 화면 시나리오 기반 데모 시연</p>
+        <p class="deck-meta">발표자료 통합버전_02</p>
+      </section>
+
+      <!-- 1-2. 개요/문제/해결/차별점 -->
+      <section>
+        <h2>개요</h2>
+        <ul>
+          <li><strong>문제</strong> — 대중교통 이슈(파업·행사) 시 경로·셔틀 정보가 분산됨</li>
+          <li><strong>해결</strong> — 출발/도착 입력 → 이슈 반영 경로 + 임시 셔틀 추천</li>
+          <li><strong>차별점</strong> — 이슈 자동 감지, 셔틀 포함 경로 계산, 지도·시트 UX</li>
+        </ul>
+      </section>
+
+      <!-- 1-3. 유저 시나리오(스토리보드) -->
+      <section>
+        <h2>유저 시나리오</h2>
+        <ol class="deck-scenario">
+          <li>홈 진입 → 지도 + 상단 검색·칩, 바텀 시트 half(이슈 Top3)</li>
+          <li>이슈 카드/CTA → 시트 full 또는 검색 오버레이 진입</li>
+          <li>출발/도착 입력(영등포역 → 문래역) · 임시 셔틀 포함</li>
+          <li>경로 검색 API → 결과 3건, 지도 폴리라인·시트 요약</li>
+        </ol>
+      </section>
+
+      <!-- 1-4. 데모 시연 — 홈 플로우 -->
+      <section class="demo-slide" data-scenario-id="home_flow" data-background-color="#f8f9fa">
+        <h2>데모: 홈 → 이슈 → 검색 진입</h2>
+        <div class="demo-player-container" data-scenario-id="home_flow"></div>
+        <div class="demo-controls">
+          <button type="button" class="demo-btn demo-btn-next" aria-label="다음 단계">다음</button>
+          <span class="demo-step-indicator">1 / 5</span>
+        </div>
+      </section>
+
+      <!-- 1-5. 데모 시연 — 경로 검색 -->
+      <section class="demo-slide" data-scenario-id="route_search" data-background-color="#f8f9fa">
+        <h2>데모: 경로 검색 (출발/도착 → 결과)</h2>
+        <div class="demo-player-container" data-scenario-id="route_search"></div>
+        <div class="demo-controls">
+          <button type="button" class="demo-btn demo-btn-next" aria-label="다음 단계">다음</button>
+          <span class="demo-step-indicator">1 / 5</span>
+        </div>
+      </section>
+
+      <!-- 1-6. 데이터/로직/아키텍처 -->
+      <section>
+        <h2>데이터 · 로직</h2>
+        <ul>
+          <li><strong>이슈</strong> — <code>app_alert_events</code> (route_label, thumbnail_url), GET /api/home/issues</li>
+          <li><strong>경로 검색</strong> — POST /api/route/search (from, to, include_shuttle) → issue_targets 정책(block/penalty)</li>
+          <li><strong>경로 결과</strong> — routes[], from_coords, to_coords, shape(폴리라인)</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>아키텍처 요약</h2>
+        <p>유저 홈(지도·시트) → 검색 오버레이 → 출발/도착 → route_finder → 이슈 정책 반영 정렬 → 지도·시트 결과</p>
+      </section>
+
+      <!-- 1-7. 운영/확장 로드맵 -->
+      <section>
+        <h2>운영 · 확장 로드맵</h2>
+        <ul>
+          <li>관리자: 이슈·배너·노선 편집, 검수 큐</li>
+          <li>유저: 구독 노선, 최근 경로, 알림</li>
+          <li>확장: 지하철·멀티모달, 실시간 셔틀 위치</li>
+        </ul>
+      </section>
+
+      <!-- 마무리 -->
+      <section>
+        <h2>감사합니다</h2>
+        <p>질문 있으시면 편히 말씀해 주세요.</p>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.0.4/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="demo/animations.js"></script>
+  <script src="demo/registry.js"></script>
+  <script src="demo/screens/HomeScreen.js"></script>
+  <script src="demo/screens/SearchOverlayScreen.js"></script>
+  <script src="demo/screens/RouteResultScreen.js"></script>
+  <script src="demo/DemoPlayer.js"></script>
+  <script src="deck.js"></script>
+</body>
+</html>

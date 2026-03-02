@@ -39,7 +39,7 @@
 - `icon-issue`: 이슈/경고
 - `icon-route`: 길찾기/경로
 - `icon-star`: 즐겨찾기/마이노선
-- `icon-locate`: 현재 위치 추적
+- `icon-locate`: 현재 위치 추적 **(내 위치 · 동심원 + 크로스헤어)** — 지도 앱 '내 위치' 버튼용 (중앙 원, 바깥 원, 12·3·6·9시 짧은 선)
 - `icon-place`: 장소 탭/핀
 - `icon-bus`: 버스/셔틀 (모의 주행 마커 등)
 - `icon-time`: 시간/소요시간
@@ -65,3 +65,14 @@
 2. `SOT_GILAIME_SVG_ICON_SYSTEM.md` 목록 갱신
 3. 적용 페이지에서 `<use>` 방식으로 교체
 4. 크기/색상은 기존 토큰만 사용
+
+## 9) 지도핀 — gilime_map.svg
+- **파일:** `public/assets/icons/gilime_map.svg`
+- **지도/장소용 지도핀** 아이콘이 필요할 때는 이 스프라이트의 `#icon-map-pin`을 사용한다.
+- **사용 예:**
+  ```html
+  <svg class="g-icon-svg" viewBox="0 0 24 24">
+    <use href="<?= APP_BASE ?>/public/assets/icons/gilime_map.svg#icon-map-pin"></use>
+  </svg>
+  ```
+- 검색창·장소 탭 등에서는 계속 `gilaime_nav.svg#icon-place`를 써도 되고, 지도 위 마커나 "이 핀으로 표시" UI에는 `gilime_map.svg#icon-map-pin`을 쓰면 된다.

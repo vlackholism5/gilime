@@ -1,0 +1,102 @@
+--- a/app/inc/api/v1/RouteService.php
++++ b/app/inc/api/v1/RouteService.php
+@@ -182,6 +182,13 @@ function route_build_cache_key(string $from, string $to, $issue_context_id, str
+   return 'ROUTE:' . $from . ':' . $to . ':' . $issue . ':' . $mode;
+ }
+ 
++/** Demo mode: bypass cache for immediate OFF/ON comparison. Read from GET or header. */
++function route_is_demo_mode(): bool {
++  if (isset($_GET['debug']) && (string)$_GET['debug'] === '1') return true;
++  $h = isset($_SERVER['HTTP_X_DEMO_MODE']) ? trim((string)$_SERVER['HTTP_X_DEMO_MODE']) : '';
++  return $h === '1';
++}
++
+ function api_v1_routes_search_dispatch(string $trace_id): void {
+   $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+   if ($method !== 'POST') {
+@@ -238,6 +245,7 @@ function api_v1_routes_search_dispatch(string $trace_id): void {
+   $cacheKey = route_build_cache_key($from, $to, $issue_context_id_raw !== null ? $issue_context_id_raw : null, $mode);
+   require_once __DIR__ . '/../../lib/cache_factory.php';
+   $cache = get_route_cache();
++  $isDemoMode = route_is_demo_mode();
+ 
+   try {
+-    $cached = $cache->get($cacheKey);
++    if (!$isDemoMode) {
++    $cached = $cache->get($cacheKey);
+     if ($cached !== null && is_array($cached)) {
+       $routesOut = isset($cached['routes']) && is_array($cached['routes']) ? $cached['routes'] : $cached;
+       $policyApplied = isset($cached['policy_applied']) ? (bool)$cached['policy_applied'] : false;
+@@ -252,6 +260,7 @@ function api_v1_routes_search_dispatch(string $trace_id): void {
+       return;
+     }
++    }
+   } catch (Throwable $e) {
+     error_log("[TRACE {$trace_id}] RouteService cache get failed: " . $e->getMessage());
+   }
+@@ -268,6 +277,7 @@ function api_v1_routes_search_dispatch(string $trace_id): void {
+   }
+ 
+   $routes = [];
++  $candidatesBlocked = 0;
+   foreach ($candidates as $c) {
+     $total_min = (float)($c['total_min'] ?? 0);
+     $transfers = (int)($c['transfers'] ?? 0);
+@@ -278,7 +288,10 @@ function api_v1_routes_search_dispatch(string $trace_id): void {
+     if (is_array($policySet)) {
+       $policyEval = route_apply_policy_to_candidate(is_array($c) ? $c : [], $policySet);
+-      if ($policyEval['blocked']) continue;
++      if ($policyEval['blocked']) {
++        $candidatesBlocked++;
++        continue;
++      }
+       $policyPenalty = (float)$policyEval['penalty'];
+       $policyBoost = (float)$policyEval['boost'];
+       $total_min += $policyPenalty;
+@@ -302,6 +315,14 @@ function api_v1_routes_search_dispatch(string $trace_id): void {
+     ];
+   }
+ 
++  $candidatesIn = count($candidates);
++  $candidatesOut = count($routes);
++  $penaltyAppliedCount = 0;
++  $boostAppliedCount = 0;
++  foreach ($routes as $r) {
++    if (($r['policy_penalty'] ?? 0) > 0) $penaltyAppliedCount++;
++    if (($r['policy_boost'] ?? 0) > 0) $boostAppliedCount++;
++  }
++
+   usort($routes, function ($a, $b) use ($sort) {
+     switch ($sort) {
+       case 'fastest': return $a['total_min'] <=> $b['total_min'];
+@@ -312,7 +333,9 @@ function api_v1_routes_search_dispatch(string $trace_id): void {
+   });
+ 
+   try {
++    if (!$isDemoMode) {
+     $cache->set($cacheKey, [
+       'routes' => $routes,
+       'policy_applied' => $policyApplied,
+@@ -320,6 +343,7 @@ function api_v1_routes_search_dispatch(string $trace_id): void {
+     ], 300);
++    }
+   } catch (Throwable $e) {
+     error_log("[TRACE {$trace_id}] RouteService cache set failed: " . $e->getMessage());
+   }
+
+   http_response_code(200);
+   $payload = api_v1_ok(['routes' => $routes, 'sort' => $sort], $trace_id);
+   $payload['meta']['policy_applied'] = $policyApplied;
+   $payload['meta']['active_issue_context_id'] = $activeIssueContextId;
++  if ($isDemoMode) {
++    $payload['meta']['debug'] = [
++      'candidates_in' => $candidatesIn,
++      'candidates_blocked' => $candidatesBlocked,
++      'candidates_out' => $candidatesOut,
++      'penalty_applied_count' => $penaltyAppliedCount,
++      'boost_applied_count' => $boostAppliedCount,
++      'active_issue_loaded' => $activeIssue !== null,
++      'active_issue_context_id' => $activeIssueContextId,
++    ];
++  }
+   echo json_encode($payload, JSON_UNESCAPED_UNICODE);

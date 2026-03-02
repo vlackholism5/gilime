@@ -10,7 +10,7 @@ $base = APP_BASE . '/user';
         </span>
         <span class="g-nav-label">홈</span>
       </a>
-      <a class="<?= $currentScript === 'issues.php' ? 'active' : '' ?>" href="<?= $base ?>/issues.php">
+      <a class="<?= $currentScript === 'issues.php' ? 'active' : '' ?>" href="<?= $base ?>/home.php?sheet=issue_list">
         <span class="g-nav-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" class="g-nav-icon-svg"><use href="<?= APP_BASE ?>/public/assets/icons/gilaime_nav.svg#icon-issue"></use></svg>
         </span>
@@ -22,7 +22,7 @@ $base = APP_BASE . '/user';
         </span>
         <span class="g-nav-label">길찾기</span>
       </a>
-      <a class="<?= $currentScript === 'my_routes.php' ? 'active' : '' ?>" href="<?= $base ?>/my_routes.php">
+      <a class="<?= $currentScript === 'my_routes.php' ? 'active' : '' ?>" href="<?= $base ?>/home.php?sheet=saved">
         <span class="g-nav-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" class="g-nav-icon-svg"><use href="<?= APP_BASE ?>/public/assets/icons/gilaime_nav.svg#icon-star"></use></svg>
         </span>

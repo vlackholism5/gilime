@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>길라임 MVP 발표자료 02_26 — 18장 (오프라인)</title>
+  <!-- 오프라인 단일파일: 01_tokens.css / 02_typography.css 변수명을 그대로 임베드. 값은 public/assets/css/ 와 동기화 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+  <style>
+    :root {
+      --c-primary: #66d400;
+      --c-primary-press: #58bf00;
+      --c-on-primary: #ffffff;
+      --c-primary-surface-soft: rgba(102,212,0,0.11);
+      --c-bg: #ffffff;
+      --c-surface: #ffffff;
+      --c-surface-variant: rgba(255,255,255,0.96);
+      --c-text: #111827;
+      --c-text-subtle: #6b7280;
+      --c-outline: #e5e7eb;
+      --brand: var(--c-primary);
+      --on-brand: var(--c-on-primary);
+      --brand-surface: var(--c-primary-surface-soft);
+      --bg: var(--c-bg);
+      --surface: var(--c-surface);
+      --text: var(--c-text);
+      --muted: var(--c-text-subtle);
+      --outline: var(--c-outline);
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 16px;
+      --sp-4: 24px;
+      --sp-5: 32px;
+      --sp-6: 40px;
+      --r-sm: 10px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --r-sheet: 24px;
+      --shadow-1: 0 6px 18px rgba(0,0,0,0.08);
+      --shadow-2: 0 8px 24px rgba(0,0,0,0.08);
+      --tx-display: 700 28px/36px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --tx-title-lg: 700 20px/28px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --tx-title-md: 700 18px/26px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --tx-body-md: 400 15px/22px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --tx-caption: 400 12px/16px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --h-cta: 48px;
+      --r-button: var(--r-md);
+      --surface-weak: var(--c-surface-variant);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: var(--tx-body-md); color: var(--text); font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+    /* Deck Player — 16:9 슬라이드 플레이어 (토큰 기반) */
+    .deck-player { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg); padding: var(--sp-3); }
+    .deck-stage { position: relative; width: 100%; max-width: 1280px; aspect-ratio: 16 / 9; background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-2); overflow: hidden; }
+    .deck-stage .slide { position: absolute; inset: 0; display: none; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; gap: var(--sp-5); padding: var(--sp-5); align-content: start; overflow: hidden; background: var(--surface); }
+    .deck-stage .slide > .slide-body { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); align-content: start; overflow: auto; min-height: 0; }
+    .deck-stage .slide.single > .slide-body { grid-template-columns: 1fr; }
+    .deck-stage .slide.with-device > .slide-body { grid-template-columns: minmax(0, 480px) 1fr; }
+    .deck-stage .slide.active { display: grid; }
+    .deck-stage .slide > .slide-footer { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4); border-top: 1px solid var(--outline-soft, var(--outline)); margin-top: var(--sp-2); flex-shrink: 0; background: var(--surface); }
+    .slide-footer .footer-common { font: var(--tx-caption); color: var(--muted); margin: 0; text-align: center; }
+    .slide-footer .footer-badges { display: flex; flex-wrap: wrap; gap: var(--sp-1); align-items: center; }
+    .slide-footer .badge-footer { display: inline-block; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); font: var(--tx-caption); color: var(--text); background: var(--surface); border: 1px solid var(--outline); }
+    .slide-footer .footer-note { font: var(--tx-caption); color: var(--muted); margin: 0; text-align: right; max-width: 60%; }
+    .sources { border: 1px solid var(--outline); background: var(--surface-weak); border-radius: var(--r-lg); padding: var(--sp-3); margin-top: var(--sp-2); }
+    .sources .label { font: var(--tx-caption); color: var(--muted); margin: 0 0 var(--sp-1); }
+    .sources ul { margin: 0; padding-left: var(--sp-3); font: var(--tx-caption); color: var(--text); }
+    .sources li { margin-bottom: var(--sp-1); }
+    .sources li:last-child { margin-bottom: 0; }
+    .seed-summary-box { padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); font: var(--tx-caption); color: var(--text); background: var(--surface); border: 1px solid var(--outline); margin-top: var(--sp-2); }
+    .seed-summary-box .seed-summary-title { font: var(--tx-caption); font-weight: 700; margin: 0 0 var(--sp-1); color: var(--text); }
+    .seed-summary-box p { margin: 0 0 var(--sp-1); }
+    .seed-summary-box p:last-child { margin-bottom: 0; }
+    .deck-ui { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1280px; margin-top: var(--sp-3); padding: 0 var(--sp-2); }
+    .deck-nav { display: flex; gap: var(--sp-2); }
+    .deck-prev, .deck-next { min-height: var(--h-cta); min-width: var(--h-cta); padding: 0 var(--sp-3); font: var(--tx-body-md); font-family: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--outline); border-radius: var(--r-button); cursor: pointer; }
+    .deck-prev:hover, .deck-next:hover { background: var(--surface-weak); }
+    .deck-prev:focus-visible, .deck-next:focus-visible { outline: 2px solid var(--brand); outline-offset: var(--sp-1); }
+    .deck-counter { font: var(--tx-caption); color: var(--muted); }
+    .deck-stage .deck-tap-prev, .deck-stage .deck-tap-next { position: absolute; top: 0; bottom: 0; width: 20%; z-index: 10; cursor: pointer; }
+    .deck-stage .deck-tap-prev { left: 0; }
+    .deck-stage .deck-tap-next { right: 0; }
+    .h1 { font: var(--tx-display); color: var(--text); margin: 0 0 var(--sp-4); }
+    .h2 { font: var(--tx-title-lg); color: var(--text); margin: 0 0 var(--sp-3); }
+    .body { font: var(--tx-body-md); color: var(--text); margin: 0 0 var(--sp-2); }
+    .muted { font: var(--tx-caption); color: var(--muted); margin: 0 0 var(--sp-2); }
+    .card { background: var(--surface); border: 1px solid var(--outline); border-radius: var(--r-lg); padding: var(--sp-4); box-shadow: var(--shadow-1); margin-bottom: var(--sp-3); }
+    .badge { display: inline-block; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); font: var(--tx-caption); background: var(--brand-surface); color: var(--text); border: 1px solid var(--outline); }
+    .badge.source { background: var(--brand-surface); color: var(--text); }
+    .table { width: 100%; border-collapse: collapse; font: var(--tx-body-md); }
+    .table th, .table td { border: 1px solid var(--outline); padding: var(--sp-2) var(--sp-3); text-align: left; }
+    .table th { background: var(--surface); font: var(--tx-title-md); }
+    .diagram { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+    .diagram .box { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--outline); border-radius: var(--r-md); background: var(--surface); font: var(--tx-body-md); }
+    .diagram .arrow { color: var(--muted); font: var(--tx-body-md); }
+    .device-frame { width: 100%; min-height: 360px; max-width: 420px; aspect-ratio: 4/3; border: 2px solid var(--outline); border-radius: var(--r-sheet); padding: var(--sp-3); background: var(--surface); box-shadow: var(--shadow-2); display: flex; align-items: center; justify-content: center; }
+    .device-frame .placeholder { font: var(--tx-caption); color: var(--muted); text-align: center; }
+    .panel { display: flex; flex-direction: column; gap: var(--sp-3); }
+    .panel .h2 { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <main class="deck-player" role="application" aria-label="발표 슬라이드 18장">
+    <div class="deck-stage">
+      <section class="slide single active" id="slide-1" data-slide="1" aria-hidden="false" aria-current="true">
+        <div class="slide-body">
+      <div class="card" style="max-width: 100%;">
+        <h1 class="h1">Slide 1 — 문제정의</h1>
+        <p class="body">대중교통 이용자가 노선 변경·파업·사고 등 이슈를 제때 인지하지 못해, 출발 후에야 막힌 구간을 겪는 문제가 있다.</p>
+        <p class="muted">일반 지도앱은 최단 경로만 보여주고, 당일 이슈(파업·사고)를 반영하지 않아 사용자가 막힌 구간에서야 알게 됩니다.</p>
+        <table class="table" style="margin-top: var(--sp-3);">
+          <thead><tr><th>상황</th><th>사용자 경험</th><th>한계</th></tr></thead>
+          <tbody>
+            <tr><td>파업·사고</td><td>막힌 구간에서야 인지</td><td>정적 노선만 반영</td></tr>
+          </tbody>
+        </table>
+        <span class="badge source">(가설) 사용자 문제 시나리오 · 외부 검증 필요</span>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(예시) "대중교통 파업/사고로 인한 우회 필요" 뉴스 헤드라인 캡처 1건 (외부 검증 필요)</li>
+            <li>(예시) 서울시 열린데이터광장 '버스 정류장/노선' 데이터 소개 페이지 (외부 검증 필요)</li>
+            <li>(시드) DX 데모 이슈: issues.title LIKE '%DX%' (sql/demo_seed/v2026_dx_demo_publish_v0803.sql 기반)</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide" id="slide-2" data-slide="2" aria-hidden="true">
+        <div class="slide-body">
+      <div class="card"><h2 class="h2">범용 지도앱 vs 필요한 것</h2>
+        <table class="table"><thead><tr><th>구분</th><th>범용 지도앱</th><th>길라임(목표)</th></tr></thead><tbody><tr><td>이슈 반영</td><td>미반영</td><td>반영</td></tr><tr><td>대체 경로</td><td>최단만</td><td>임시 셔틀 포함</td></tr></tbody></table>
+      </div>
+      <div class="panel">
+        <h2 class="h2">Slide 2 — 범용 지도앱 한계</h2>
+        <p class="body">범용 앱은 A→B 최단경로만 보여주고, 당일 이슈를 경로 추천 단계에서 쓰지 않습니다. 공공데이터(서울시 버스·노선 마스터)만으로 경로 후보 생성 가능.</p>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(가설) 범용 지도앱은 "당일 이슈 정책"을 경로 후보에 반영하기 어렵다(기술 가설)</li>
+            <li>(예시) "이슈 발생 시 사용자 인지 지연" 사용자 후기 캡처(외부 검증 필요)</li>
+            <li>(시드) policy_applied ON/OFF 비교 UI는 데모 시나리오 고정</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide" id="slide-3" data-slide="3" aria-hidden="true">
+        <div class="slide-body">
+      <div class="card">
+        <h2 class="h2">이슈 유형·대응</h2>
+        <table class="table"><thead><tr><th>유형</th><th>빈도</th><th>대응</th></tr></thead><tbody><tr><td>파업</td><td>— (가설)</td><td>시스템 반영</td></tr><tr><td>공사</td><td>— (가설)</td><td>시스템 반영</td></tr></tbody></table>
+        <span class="badge source">(가설) · 외부 검증 필요</span>
+      </div>
+      <div class="panel">
+        <h2 class="h2">Slide 3 — 1회성이 아닌 구조적 문제</h2>
+        <p class="body">이슈를 데이터로 관리하고 경로 정책에 반영하는 체계가 필요합니다. DB에 issues + issue_targets로 저장, 경로 검색 시 active 이슈만 반영(issues.id 기준).</p>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(가설) 파업/공사/사고는 반복 이벤트로 "이슈 데이터화" 필요</li>
+            <li>(예시) 이슈 유형 분류(파업/공사/사고) 인포그래픽은 내부 제작(가설)</li>
+            <li>(시드) issues.status='active' 1건만 사용(v0.8-03, issues.id 기준)</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide with-device" id="slide-4" data-slide="4" aria-hidden="true">
+        <div class="slide-body">
+      <div class="device-frame"><div class="placeholder">태블릿 비율 앱 시연<br/>홈 이슈 스트립 캡처 자리<br/>2026년 1월 버스 노조 파업 (DX 데모)</div></div>
+      <div class="panel">
+        <h2 class="h2">Slide 4 — 이슈 인지 데모</h2>
+        <p class="body">홈에서 진행 중인 이슈를 한눈에 보고, 해당 이슈를 선택하면 길찾기에서 정책이 적용됩니다.</p>
+        <p class="muted">GET /v1/issues 또는 홈 이슈 API에서 status=active인 이슈만 노출. issues.id 기준.</p>
+        <table class="table"><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td>이슈</td><td>issues (id, title, status, start_at, end_at)</td></tr></tbody></table>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(예시) 앱 홈 화면 캡처(내부 데모) — "DX 데모 이슈" 표시</li>
+            <li>(시드) issues.id 기반 이슈 선택/활성 (v0.8-03 고정)</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide with-device" id="slide-5" data-slide="5" aria-hidden="true">
+        <div class="slide-body">
+      <div class="device-frame"><div class="placeholder">길찾기 입력 화면<br/>출발: 양천구청역 / 도착: 여의도역<br/>이슈 반영 ON/OFF 토글</div></div>
+      <div class="panel">
+        <h2 class="h2">Slide 5 — 길찾기 입력</h2>
+        <p class="body">출발·도착 입력 후 이슈 적용 여부를 선택하면 정책 반영 여부에 따라 서로 다른 경로 결과가 나옵니다.</p>
+        <table class="table"><thead><tr><th>입력</th><th>값</th></tr></thead><tbody><tr><td>출발/도착</td><td>양천구청역 → 여의도역</td></tr><tr><td>데모 시드</td><td>demo_routes_seed 3건</td></tr></tbody></table>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(예시) 고정 시나리오: "양천구청역 → 여의도역" (데모 입력값)</li>
+            <li>(시드) demo_routes_seed 3건 반환(데모 고정)</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide with-device" id="slide-6" data-slide="6" aria-hidden="true">
+        <div class="slide-body">
+      <div class="device-frame"><div class="placeholder">경로 결과 화면(이슈 ON)<br/>경로 카드 3건<br/>walk→shuttle→subway 대체수단</div></div>
+      <div class="panel">
+        <h2 class="h2">Slide 6 — 이슈 ON 정책 적용</h2>
+        <p class="body">issue_targets에 등록된 타깃(route/line/station)에 대해 exact match로 block·penalty 적용. block된 후보 제외.</p>
+        <table class="table"><thead><tr><th>target_type</th><th>target_id</th><th>policy_type</th><th>효과</th></tr></thead><tbody><tr><td>route</td><td>1001</td><td>block</td><td>제외</td></tr></tbody></table>
+        <div class="seed-summary-box">
+          <p class="seed-summary-title">데모 시드 데이터 요약</p>
+          <p>demo_routes_seed: origin_label, destination_label, routes=3, deterministic.</p>
+          <p>issue_targets: target_type=route, target_id='1001', policy_type=BLOCK (데모).</p>
+          <p class="muted">데모용 시드(placeholder) — 추후 실데이터로 교체</p>
+        </div>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(가설) exact match 정책이 운영 안정성에 유리(설계 가설)</li>
+            <li>(시드) issue_targets(target_type/target_id/policy_type) 1건 이상 존재</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide with-device" id="slide-7" data-slide="7" aria-hidden="true">
+        <div class="slide-body">
+      <div class="device-frame"><div class="placeholder">경로 상세 / 세그먼트<br/>도보 → 셔틀(DX데모 셔틀) → 지하철</div></div>
+      <div class="panel">
+        <h2 class="h2">Slide 7 — 셔틀 포함 환승</h2>
+        <p class="body">임시 셔틀 포함 환승 경로를 고정 3건으로 보여줍니다. shuttle_routes, shuttle_stops; 좌표는 seoul_bus_stop_master와 stop_id JOIN.</p>
+        <table class="table"><thead><tr><th>segment_types</th><th>total_min</th><th>transfers</th></tr></thead><tbody><tr><td>walk, shuttle, subway</td><td>28 (데모)</td><td>1</td></tr></tbody></table>
+        <p class="muted">(가설) 데모 시드 수치. shuttle_stops stop_id는 placeholder(추후 교체).</p>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(예시) "임시 셔틀 노선"은 기관 PDF 파싱 후 관리자 검수로 반영(설계 예시)</li>
+            <li>(시드) shuttle_routes/shuttle_stops + demo_routes_seed 세그먼트 표기</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide with-device" id="slide-8" data-slide="8" aria-hidden="true">
+        <div class="slide-body">
+      <div class="device-frame"><div class="placeholder">OFF vs ON 비교<br/>OFF: 경로 N건 / ON: 3건(데모 고정)</div></div>
+      <div class="panel">
+        <h2 class="h2">Slide 8 — ON/OFF 비교</h2>
+        <p class="body">이슈 OFF일 때와 ON일 때 경로 결과 개수·구성 차이. ON이면 block으로 일부 제외 후 데모용 셔틀 포함 3건 반환.</p>
+        <table class="table"><thead><tr><th>요청</th><th>policy_applied</th><th>routes.length</th></tr></thead><tbody><tr><td>OFF</td><td>false</td><td>4 (예시)</td></tr><tr><td>ON</td><td>true</td><td>3</td></tr></tbody></table>
+        <p class="muted">(가설) 예시 수치 · 데모 고정</p>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(예시) 동일 출발/도착에서 OFF/ON 비교는 UX 데모 목적(내부 시연)</li>
+            <li>(시드) meta.policy_applied=false/true 비교(응답 필드 예시)</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide" id="slide-9" data-slide="9" aria-hidden="true">
+        <div class="slide-body">
+      <div class="card">
+        <h2 class="h2">Slide 9 — 공공데이터 구조</h2>
+        <div class="diagram">
+          <span class="box">서울시 버스 정류장 마스터</span><span class="arrow">→</span><span class="box">seoul_bus_stop_master</span><span class="arrow">→</span><span class="box">경로·자동완성</span>
+        </div>
+        <table class="table" style="margin-top: var(--sp-3);"><thead><tr><th>데이터 유형</th><th>테이블/출처</th><th>용도</th></tr></thead><tbody><tr><td>정류장</td><td>seoul_bus_stop_master</td><td>정류장 ID, 위경도</td></tr><tr><td>노선</td><td>seoul_bus_route_master 등</td><td>경로 검색</td></tr></tbody></table>
+        <span class="badge source">서울 공공데이터·기관 PDF(외부 검증 필요)</span>
+      </div>
+      <div class="panel"><p class="body">서울시 공공데이터포털·열린데이터광장, 기관 셔틀 PDF 파싱. 네이버/카카오 경로 API에 의존하지 않습니다.</p></div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(예시) 서울시 공공데이터: 정류장/노선/노선별 정류장 마스터(외부 검증 필요)</li>
+            <li>(예시) 기관 셔틀 PDF 업로드/파싱(외부 검증 필요: 실제 문서로 교체 예정)</li>
+            <li>(시드) seoul_bus_stop_master + shuttle_stops.stop_id CAST JOIN 패턴(데모 문서 기반)</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide" id="slide-10" data-slide="10" aria-hidden="true">
+        <div class="slide-body">
+      <div class="card">
+        <h2 class="h2">Slide 10 — DB 아키텍처 (v0.8-03)</h2>
+        <div class="diagram">
+          <span class="box">issues</span><span class="arrow">1—N</span><span class="box">issue_targets</span><br/>
+          <span class="box">issues</span><span class="arrow">1—N</span><span class="box">shuttle_routes</span><span class="arrow">1—N</span><span class="box">shuttle_stops</span><br/>
+          <span class="box">demo_routes_seed</span><span class="arrow">(3건)</span>
+        </div>
+        <table class="table" style="margin-top: var(--sp-3);"><thead><tr><th>테이블</th><th>역할</th></tr></thead><tbody><tr><td>issues</td><td>이슈 식별(issues.id)</td></tr><tr><td>issue_targets</td><td>정책 타깃</td></tr><tr><td>shuttle_routes / shuttle_stops</td><td>임시 셔틀</td></tr></tbody></table>
+        <div class="seed-summary-box">
+          <p class="seed-summary-title">데모 시드 데이터 요약</p>
+          <p>demo_routes_seed: origin_label, destination_label, routes=3, deterministic.</p>
+          <p>issue_targets: target_type=route, target_id='1001', policy_type=BLOCK (데모). shuttle_*: 데모 placeholder.</p>
+          <p class="muted">데모용 시드(placeholder) — 추후 실데이터로 교체</p>
+        </div>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(예시) v0.8-03 ER 요약(내부 스키마 기반)</li>
+            <li>(시드) issues, issue_targets, shuttle_routes, shuttle_stops, demo_routes_seed</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide" id="slide-11" data-slide="11" aria-hidden="true">
+        <div class="slide-body">
+      <div class="card">
+        <h2 class="h2">Slide 11 — 정책엔진 로직</h2>
+        <p class="body">exact match: 후보의 route_id/line_code/station_id가 issue_targets의 target_type·target_id와 문자열 완전 일치할 때만 block/penalty/boost 적용.</p>
+        <div class="diagram">
+          <span class="box">active issue + 후보</span><span class="arrow">→</span><span class="box">issue_targets 로드</span><span class="arrow">→</span><span class="box">block 제외 / penalty 가산</span><span class="arrow">→</span><span class="box">정렬·(데모 시 3건)</span>
+        </div>
+        <table class="table" style="margin-top: var(--sp-3);"><thead><tr><th>target_type</th><th>후보 키</th><th>policy_type</th><th>동작</th></tr></thead><tbody><tr><td>route</td><td>route_id</td><td>block</td><td>제외</td></tr><tr><td>route</td><td>route_id</td><td>penalty</td><td>분 가산</td></tr></tbody></table>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(가설) block > penalty 우선순위는 사용자 안전/명확성에 유리(설계 가설)</li>
+            <li>(시드) exact match only(문자열 완전 일치) 룰로 데모 안정화</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide" id="slide-12" data-slide="12" aria-hidden="true">
+        <div class="slide-body">
+      <div class="card">
+        <h2 class="h2">Slide 12 — 관리자 운영</h2>
+        <p class="body">DB 적재 → 승인 → 배포 후에만 유저 노출. 상태 전이 정의된 상태머신만 허용.</p>
+        <table class="table"><thead><tr><th>Step</th><th>내용</th></tr></thead><tbody>
+          <tr><td>1</td><td>이슈 등록: draft → issue_targets 추가</td></tr>
+          <tr><td>2</td><td>검수: 타깃·severity 설정</td></tr>
+          <tr><td>3</td><td>승인·활성화: approved → active</td></tr>
+          <tr><td>4</td><td>셔틀: PDF 업로드 → promote → shuttle_routes/stops</td></tr>
+          <tr><td>5</td><td>공지: draft → published</td></tr>
+          <tr><td>6</td><td>배포 후 검증: GET /v1/issues, route search</td></tr>
+        </tbody></table>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(예시) 관리자 승인 후 노출(운영 정책 예시)</li>
+            <li>(시드) 상태 전이(draft→approved→active) 시나리오(예시)</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide" id="slide-13" data-slide="13" aria-hidden="true">
+        <div class="slide-body">
+      <div class="card">
+        <h2 class="h2">Slide 13 — 서울 TAM 계산</h2>
+        <p class="body">서울 TAM = 서울 거주 인구(명) × 대중교통 일일 이용률(소수) × 연간화 계수</p>
+        <p class="muted">통계 출처 확정 후 반영. 수치 미기입(가설/예시 금지).</p>
+        <table class="table"><thead><tr><th>항목</th><th>값</th><th>출처</th></tr></thead><tbody><tr><td>서울 인구</td><td>—</td><td>출처 확정 후 반영</td></tr><tr><td>이용률</td><td>—</td><td>출처 확정 후 반영</td></tr></tbody></table>
+        <span class="badge source">(가설) 계산식 예시 · 통계 출처 필요(외부 검증 필요)</span>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(가설) TAM = 서울 인구 × 대중교통 이용률 × 연간화 계수(수식 예시)</li>
+            <li>(예시) 통계청/서울시 통계로 교체 예정(외부 검증 필요)</li>
+            <li>(시드) 수치값은 공란/자리표시자 유지</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide" id="slide-14" data-slide="14" aria-hidden="true">
+        <div class="slide-body">
+      <div class="card">
+        <h2 class="h2">Slide 14 — 왜 지금인가</h2>
+        <p class="body">공공데이터 개방·디지털 전환으로 노선·정류장 데이터 활용 가능. 이슈 기반 경로 수요가 반복되므로 구조를 지금 갖추는 것이 타당합니다.</p>
+        <table class="table"><thead><tr><th>동인</th><th>설명</th></tr></thead><tbody><tr><td>공공데이터 개방</td><td>서울시 버스·노선 마스터</td></tr><tr><td>이슈 반복성</td><td>파업·공사 매년</td></tr></tbody></table>
+        <p class="muted">(가설) 시장·타이밍 가정(외부 검증 필요)</p>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(가설) 공공데이터 개방 + 반복 이슈로 이슈 기반 경로 수요 증가(가설)</li>
+            <li>(시드) 정성 근거 슬라이드(수치 없음)</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide" id="slide-15" data-slide="15" aria-hidden="true">
+        <div class="slide-body">
+      <div class="card">
+        <h2 class="h2">Slide 15 — 차별화 전략</h2>
+        <table class="table"><thead><tr><th>구분</th><th>범용 지도앱</th><th>길라임</th></tr></thead><tbody>
+          <tr><td>이슈 반영</td><td>미반영</td><td>반영</td></tr>
+          <tr><td>임시 셔틀</td><td>없음</td><td>포함</td></tr>
+          <tr><td>데이터 소스</td><td>외부 API</td><td>공공데이터</td></tr>
+          <tr><td>정책 엔진</td><td>없음</td><td>exact match</td></tr>
+        </tbody></table>
+        <p class="muted">(가설) 차별화 가정(외부 검증 필요)</p>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(가설) 이슈/정책 레이어 + 셔틀 포함 + 공공데이터 기반이 차별점(가설)</li>
+            <li>(시드) ON/OFF 비교로 차별점 직관화</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide" id="slide-16" data-slide="16" aria-hidden="true">
+        <div class="slide-body">
+      <div class="card">
+        <h2 class="h2">Slide 16 — 수익모델</h2>
+        <p class="body">개인 프로젝트·MVP 단계로 수익화는 후순위. 향후 B2G·구독·광고 등 검토 단계로만 언급.</p>
+        <table class="table"><thead><tr><th>방향</th><th>단계</th><th>비고</th></tr></thead><tbody><tr><td>B2G</td><td>검토</td><td>자치단체·교통공사</td></tr><tr><td>구독</td><td>검토</td><td>구독 노선·재탐색</td></tr></tbody></table>
+        <p class="muted">(가설) 수익모델 검토(외부 검증 필요)</p>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(가설) B2G/구독/광고는 후보 모델(가설, 검토 단계)</li>
+            <li>(시드) 매출/단가 수치 미기재(자리표시자)</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide" id="slide-17" data-slide="17" aria-hidden="true">
+        <div class="slide-body">
+      <div class="card">
+        <h2 class="h2">Slide 17 — Q&A 방어</h2>
+        <p class="body">예상 질문 5개 + 답변 요약. (내부 심사 대응용 가설 시나리오)</p>
+        <table class="table"><thead><tr><th>Q</th><th>A 요약</th></tr></thead><tbody>
+          <tr><td>경로 알고리즘 직접 구현?</td><td>데모는 demo_routes_seed 3건 deterministic. 실제 정책(issue_targets) 반영 로직 구현됨.</td></tr>
+          <tr><td>공공데이터 출처?</td><td>서울시 버스 정류장·노선·노선별 정류장 마스터. 공공데이터포털·열린데이터광장. 출처 필요 표기.</td></tr>
+          <tr><td>이슈 데이터 소스?</td><td>MVP에서는 관리자가 issues·issue_targets 직접 등록·승인.</td></tr>
+          <tr><td>스키마 변경 시?</td><td>v0.8-03 기준. 마이그레이션은 OPS_DB_MIGRATIONS 등 문서 따름.</td></tr>
+          <tr><td>운영·유지보수?</td><td>Runbook·상태 전이 규칙·배포 전 검증 SQL·API 체크리스트로 재현 가능 데모 유지.</td></tr>
+        </tbody></table>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(예시) 예상 질문은 심사위원 관점 가정(가설)</li>
+            <li>(시드) deterministic 데모 + v0.8-03 고정으로 답변 일관성 확보</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+    <section class="slide single" id="slide-18" data-slide="18" aria-hidden="true">
+        <div class="slide-body">
+      <div class="card" style="text-align: center;">
+        <h1 class="h1">Slide 18 — 마무리</h1>
+        <p class="body">길라임 MVP: 이슈 기반 경로 탐색, 임시 셔틀 포함 대체 경로, 서울 공공데이터·정책 엔진(exact match), 관리자 승인 체계, deterministic 데모.</p>
+        <p class="muted">스키마 v0.8-03, issues.id 기준, demo_routes_seed 3건. 바이브코딩, GPT 설계, Cursor AI, 길라임 UI/UX·디자인시스템 공통 규칙 적용. 추후 실데이터 계획.</p>
+        <table class="table" style="margin: var(--sp-4) auto;"><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td>데모</td><td>deterministic ON/OFF 비교</td></tr><tr><td>공공데이터</td><td>명시</td></tr></tbody></table>
+      </div>
+        <div class="sources">
+          <p class="label">Sources</p>
+          <ul>
+            <li>(예시) MVP 데모 범위 요약(내부 문서 기반)</li>
+            <li>(시드) demo_routes_seed 3건 + issue_targets exact match 데모</li>
+          </ul>
+        </div>
+        </div>
+        <footer class="slide-footer">
+
+          <p class="footer-common">MVP 데모(시드데이터/가설 포함) · 실데이터/실제 출처는 MVP+에서 교체 예정</p>
+        </footer>
+      </section>
+
+      <div class="deck-tap-prev" aria-hidden="true"></div>
+      <div class="deck-tap-next" aria-hidden="true"></div>
+    </div>
+    <div class="deck-ui">
+      <nav class="deck-nav" aria-label="슬라이드 이동">
+        <button type="button" class="deck-prev" aria-label="이전 슬라이드">이전</button>
+        <button type="button" class="deck-next" aria-label="다음 슬라이드">다음</button>
+      </nav>
+      <span class="deck-counter" aria-live="polite">1 / 18</span>
+    </div>
+  </main>
+  <script>
+(function () {
+  var TOTAL = 18;
+  var stage = document.querySelector('.deck-stage');
+  var slides = stage ? stage.querySelectorAll('.slide') : [];
+  var counterEl = document.querySelector('.deck-counter');
+  var prevBtn = document.querySelector('.deck-prev');
+  var nextBtn = document.querySelector('.deck-next');
+  var tapPrev = document.querySelector('.deck-tap-prev');
+  var tapNext = document.querySelector('.deck-tap-next');
+
+  function getIndex() {
+    var hash = (location.hash || '').replace('#slide-', '');
+    var n = parseInt(hash, 10);
+    return (n >= 1 && n <= TOTAL) ? n - 1 : 0;
+  }
+
+  function go(i) {
+    if (i < 0) i = 0;
+    if (i >= TOTAL) i = TOTAL - 1;
+    var idx = i;
+    location.hash = 'slide-' + (idx + 1);
+    for (var s = 0; s < slides.length; s++) {
+      var slide = slides[s];
+      var active = (s === idx);
+      slide.classList.toggle('active', active);
+      slide.setAttribute('aria-hidden', !active);
+      slide.setAttribute('aria-current', active ? 'true' : 'false');
+    }
+    if (counterEl) counterEl.textContent = (idx + 1) + ' / ' + TOTAL;
+  }
+
+  function goPrev() { go(getIndex() - 1); }
+  function goNext() { go(getIndex() + 1); }
+
+  document.addEventListener('keydown', function (e) {
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) return;
+    switch (e.key) {
+      case 'ArrowLeft': case 'PageUp': e.preventDefault(); goPrev(); break;
+      case 'ArrowRight': case 'PageDown': e.preventDefault(); goNext(); break;
+      case ' ': e.preventDefault(); if (e.shiftKey) goPrev(); else goNext(); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End': e.preventDefault(); go(TOTAL - 1); break;
+    }
+  });
+
+  if (prevBtn) prevBtn.addEventListener('click', goPrev);
+  if (nextBtn) nextBtn.addEventListener('click', goNext);
+  if (tapPrev) tapPrev.addEventListener('click', goPrev);
+  if (tapNext) tapNext.addEventListener('click', goNext);
+
+  window.addEventListener('hashchange', function () { go(getIndex()); });
+  go(getIndex());
+})();
+  </script>
+</body>
+</html>

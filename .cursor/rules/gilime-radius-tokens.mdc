@@ -1,0 +1,14 @@
+---
+description: 버튼·검색창 border-radius 공통 규칙
+globs: **/*.css
+---
+
+# Radius 공통 규칙
+
+**토큰 (01_tokens.css):**
+- `--r-button: var(--r-md)` → **12px** — 모든 CTA·액션 버튼 (이슈 기반 길찾기, 이슈 보기, .g-btn-primary, .btn-primary 등)
+- `--r-input: var(--r-search)` → **28px** — 검색창·풀폭 입력창 (g-home-searchbar, 오버레이 검색 등)
+- `--r-chip-lg` — 칩/필터 버튼
+- `--r-pill` — 원형 아이콘 버튼(위치·돋보기 등)에만 사용
+
+**적용:** 새로 만드는 버튼은 `border-radius: var(--r-button)`, 검색/입력창은 `var(--r-input)` 사용.

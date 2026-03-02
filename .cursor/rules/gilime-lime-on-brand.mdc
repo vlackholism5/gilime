@@ -1,0 +1,13 @@
+---
+description: 라임(primary) 배경 사용 시 글씨·아이콘 색상 공통 규칙
+globs: **/*.css, **/*.php, **/*.html
+---
+
+# 라임 컬러 배경 시 흰색 글씨·흰색 아이콘
+
+**규칙:** 라임(primary/brand) 색상이 **배경색**으로 쓰이는 모든 UI에서는 반드시 **흰색 글씨**와 **흰색 아이콘**만 사용한다.
+
+- **토큰:** `--c-on-primary: #ffffff`, `--on-brand: var(--c-on-primary)` (01_tokens.css)
+- **적용:** 버튼(.g-btn-primary, .btn-primary), FAB, 활성 탭/칩, 배지, 이슈 태그 등 라임 배경 요소
+- **코드:** `color: var(--on-brand);`, 아이콘은 `fill: var(--on-brand);` 또는 `currentColor`로 상속
+- **범위:** 유저 홈, 오버레이, 시트, **관리자(admin) 페이지** 동일 적용

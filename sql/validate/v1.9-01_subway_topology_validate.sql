@@ -1,0 +1,4 @@
+-- After migration + seed: line order and edges
+-- 1) SELECT COUNT(*) FROM v_seoul_subway_station_geo; -> 276
+-- 2) SELECT COUNT(*) FROM seoul_subway_line_station_order WHERE line_no = 2; -> expected > 0
+-- 3) SELECT COUNT(*) FROM seoul_subway_edges WHERE edge_type = 'ride' AND from_line_no = 2; -> expected > 0 (after ride seed)

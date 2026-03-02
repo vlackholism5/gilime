@@ -1,0 +1,130 @@
+/* public/presentation/demo_ver2.css
+ * Gilime_ver2 전용: 모드 네비게이션, 슬라이드 인디케이터, 바텀 시트/오버레이 상태
+ */
+
+.g-presentation-ver2 .g-demo-header {
+  justify-content: space-between;
+}
+
+.g-ver2-breadcrumb {
+  font: var(--tx-body-sm);
+  color: var(--muted);
+}
+
+.g-ver2-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+
+.g-ver2-nav-btn {
+  min-width: 80px;
+  height: var(--h-cta);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--outline);
+  border-radius: var(--r-button);
+  background: var(--surface);
+  color: var(--text);
+  font: var(--tx-body-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.g-ver2-nav-btn:hover {
+  background: var(--surface-weak);
+  border-color: var(--brand-border);
+  color: var(--brand);
+}
+
+.g-ver2-nav-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.g-ver2-slide-indicator {
+  font: var(--tx-title-sm);
+  font-weight: 700;
+  color: var(--brand);
+  min-width: 48px;
+  text-align: center;
+}
+
+.g-ver2-logic .g-demo-step {
+  flex: 1;
+}
+
+.g-ver2-mode-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--outline);
+}
+
+.g-ver2-mode-label {
+  font: var(--tx-body-sm);
+  color: var(--muted);
+  margin-right: var(--sp-1);
+}
+
+.g-ver2-mode-btn {
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-button);
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  color: var(--text);
+  font: var(--tx-body-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.g-ver2-mode-btn:hover {
+  background: var(--surface-weak);
+  border-color: var(--brand-border);
+  color: var(--brand);
+}
+
+.g-ver2-mode-btn.active {
+  background: var(--brand);
+  color: var(--on-brand);
+  border-color: var(--brand);
+}
+
+/* 디바이스 상태: 시트 full (모드 2) */
+.g-ver2-device-shell.g-ver2-sheet-full #g-ver2-bottom-sheet {
+  max-height: 72%;
+}
+
+/* 디바이스 상태: 시트에 경로 결과만 (모드 4) */
+.g-ver2-device-shell.g-ver2-sheet-route #g-ver2-bottom-sheet.g-demo-sheet .g-demo-sheet-content > .g-demo-section-title,
+.g-ver2-device-shell.g-ver2-sheet-route #g-ver2-bottom-sheet.g-demo-sheet .g-demo-issue-line,
+.g-ver2-device-shell.g-ver2-sheet-route #g-ver2-bottom-sheet.g-demo-sheet .g-demo-cta-banner,
+.g-ver2-device-shell.g-ver2-sheet-route #g-ver2-bottom-sheet.g-demo-sheet .g-demo-issue-cards {
+  display: none !important;
+}
+
+.g-ver2-device-shell.g-ver2-sheet-route #g-ver2-sheet-route-result {
+  display: block !important;
+}
+
+/* 오버레이 열림 시 */
+.g-ver2-device-shell.g-ver2-overlay-open #g-ver2-search-overlay {
+  display: flex !important;
+}
+.g-ver2-device-shell.g-ver2-overlay-open #g-ver2-search-overlay[aria-hidden="false"] {
+  display: flex !important;
+}
+
+.g-ver2-api-hint {
+  font: var(--tx-body-xs);
+  color: var(--muted);
+  margin-top: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--surface-weak);
+  border-radius: var(--r-md);
+}

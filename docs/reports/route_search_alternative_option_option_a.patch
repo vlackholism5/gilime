@@ -1,0 +1,28 @@
+--- a/app/inc/api/v1/RouteService.php
++++ b/app/inc/api/v1/RouteService.php
+@@ -328,6 +328,18 @@ function api_v1_routes_search_dispatch(string $trace_id): void {
+     }
+   });
+ 
++  /* Option A: When active policy blocked at least one candidate, tag top-ranked surviving route as "대체수단" (demo only). */
++  $alternativeOptionAdded = false;
++  if ($isDemoMode && $policyApplied && $candidatesBlocked > 0 && count($routes) > 0) {
++    $routes[0]['tags'] = ['대체수단'];
++    $alternativeOptionAdded = true;
++  }
++  if ($isDemoMode) {
++    for ($i = 0; $i < count($routes); $i++) {
++      if (!isset($routes[$i]['tags'])) $routes[$i]['tags'] = [];
++    }
++  }
++
+   try {
+     if (!$isDemoMode) {
+     $cache->set($cacheKey, [
+@@ -348,6 +360,7 @@ function api_v1_routes_search_dispatch(string $trace_id): void {
+       'active_issue_loaded' => $activeIssue !== null,
+       'active_issue_context_id' => $activeIssueContextId,
++      'alternative_option_added' => $alternativeOptionAdded,
+     ];
+   }
+   echo json_encode($payload, JSON_UNESCAPED_UNICODE);

@@ -10,7 +10,7 @@
 
 - 지도 중심 UX, 서울 한정 MVP
 - 핵심 컨셉: 이슈 기반 탐색 + 임시셔틀 포함 길찾기 + 구독 기반 재탐색
-- 구현 제약: Bootstrap 우선 + 공통 CSS 1개(`public/assets/css/gilaime_ui.css`)
+- 구현 제약: Bootstrap 우선 + 디자인 시스템 CSS 체인(00_reset → 01_tokens → … → 08_adapter_home). 로드는 `app/inc/design_system_css.php`의 `design_system_css_links()` 사용. `gilaime_ui.css`는 사용 중단.
 - 운영 원칙: “자동 적용” 금지. DB 기반 + 관리자 승인/수정/삭제 가능해야 한다.
 
 ## 2) UX 원칙 (핵심)

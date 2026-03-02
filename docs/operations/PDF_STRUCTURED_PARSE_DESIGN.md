@@ -40,6 +40,9 @@
 - **raw_stop_name**: 운행구간_텍스트를 `~`, `→`, `↔` 등으로 분할한 값. 정류장명이 비어 있으면 이 값으로 후보 생성.
 - **정류장명·정류장ID**: 이미지 파싱 또는 수동 편집으로 채우는 컬럼. 비어 있으면 null.
 
+**다중 소스(표·지도·노선도·경로 문구) 통합 및 중복 해결:**  
+`docs/operations/PDF_MULTI_SOURCE_PARSE_STRATEGY.md` 참고.
+
 ## 4. 구현
 
 - **스크립트**: `scripts/python/parse_shuttle_pdf_to_structured.py`

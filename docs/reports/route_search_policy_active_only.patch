@@ -1,0 +1,111 @@
+--- a/app/inc/api/v1/RouteService.php
++++ b/app/inc/api/v1/RouteService.php
+@@ -66,6 +66,25 @@ function route_boost_ratio(string $severity): float {
+   };
+ }
+ 
++/**
++ * Resolve an active issue by issue_context_id (string). Returns row or null.
++ * Policy MUST only apply when issue.status = 'active'.
++ * @return array{id: int, issue_context_id: string, status: string}|null
++ */
++function route_resolve_active_issue_by_context_id(string $ctx): ?array {
++  $ctx = trim($ctx);
++  if ($ctx === '') return null;
++  $pdo = pdo();
++  $stmt = $pdo->prepare("SELECT id, issue_context_id, status FROM issues WHERE issue_context_id = ? AND status = 'active' LIMIT 1");
++  $stmt->execute([$ctx]);
++  $row = $stmt->fetch(PDO::FETCH_ASSOC);
++  return $row ? [
++    'id' => (int)$row['id'],
++    'issue_context_id' => (string)$row['issue_context_id'],
++    'status' => (string)$row['status'],
++  ] : null;
++}
++
+ /**
+  * @return array{
+  *   blocked: array<string, array<int, string>>,
+@@ -210,9 +229,27 @@ function api_v1_routes_search_dispatch(string $trace_id): void {
+ 
+   $candidates = isset($body['candidates']) && is_array($body['candidates']) ? $body['candidates'] : [];
+   $sort = trim((string)($body['sort'] ?? 'best'));
+-  $issue_context_id = (int)($body['issue_context_id'] ?? 0);
++  $issue_context_id_raw = isset($body['issue_context_id']) ? trim((string)$body['issue_context_id']) : null;
++  if ($issue_context_id_raw === '') $issue_context_id_raw = null;
+   if (!in_array($sort, ['best', 'fastest', 'least_issue', 'least_transfer'], true)) $sort = 'best';
+ 
+   $from = trim((string)($body['from'] ?? ''));
+   $to = trim((string)($body['to'] ?? ''));
+   $mode = trim((string)($body['mode'] ?? 'transit'));
+-  $cacheKey = route_build_cache_key($from, $to, $issue_context_id > 0 ? $issue_context_id : null, $mode);
++  $cacheKey = route_build_cache_key($from, $to, $issue_context_id_raw !== null ? $issue_context_id_raw : null, $mode);
+   require_once __DIR__ . '/../../lib/cache_factory.php';
+   $cache = get_route_cache();
+ 
+   try {
+     $cached = $cache->get($cacheKey);
+     if ($cached !== null && is_array($cached)) {
+-      http_response_code(200);
+-      echo json_encode(api_v1_ok(['routes' => $cached, 'sort' => $sort, 'from_cache' => true], $trace_id), JSON_UNESCAPED_UNICODE);
++      $routesOut = isset($cached['routes']) && is_array($cached['routes']) ? $cached['routes'] : $cached;
++      $policyApplied = isset($cached['policy_applied']) ? (bool)$cached['policy_applied'] : false;
++      $activeIssueContextId = isset($cached['active_issue_context_id']) ? $cached['active_issue_context_id'] : null;
++      if ($activeIssueContextId !== null) $activeIssueContextId = (string)$activeIssueContextId;
++      http_response_code(200);
++      $payload = api_v1_ok(['routes' => $routesOut, 'sort' => $sort, 'from_cache' => true], $trace_id);
++      $payload['meta']['policy_applied'] = $policyApplied;
++      $payload['meta']['active_issue_context_id'] = $activeIssueContextId;
++      echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+       return;
+     }
+   } catch (Throwable $e) {
+@@ -232,9 +269,17 @@ function api_v1_routes_search_dispatch(string $trace_id): void {
+   }
+ 
+   try {
+-  /* Load issue_targets once per request (1 query when issue_context_id present). SoT14 LOCK. */
+-  $policySet = $issue_context_id > 0 ? route_load_issue_policy_set($issue_context_id) : null;
++  /* Resolve active issue by string issue_context_id; policy ONLY when status='active'. SoT14 LOCK. */
++  $activeIssue = $issue_context_id_raw !== null ? route_resolve_active_issue_by_context_id($issue_context_id_raw) : null;
++  $policySet = null;
++  $policyApplied = false;
++  $activeIssueContextId = null;
++  if ($activeIssue !== null) {
++    $policySet = route_load_issue_policy_set($activeIssue['id']);
++    $policyApplied = true;
++    $activeIssueContextId = $activeIssue['issue_context_id'];
++  }
+ 
+   $routes = [];
+   foreach ($candidates as $c) {
+@@ -257,7 +302,7 @@ function api_v1_routes_search_dispatch(string $trace_id): void {
+     $issue_impact = route_compute_issue_impact($segments, $total_min);
+     $score = route_compute_score($total_min, $transfers, $walk_m, $issue_impact);
+     $routes[] = [
+-      'issue_context_id' => $issue_context_id > 0 ? $issue_context_id : null,
++      'issue_context_id' => $activeIssueContextId,
+       'total_min' => $total_min,
+       'transfers' => $transfers,
+       'walk_m' => $walk_m,
+@@ -278,10 +323,16 @@ function api_v1_routes_search_dispatch(string $trace_id): void {
+   });
+ 
+   try {
+-    $cache->set($cacheKey, $routes, 300);
++    $cache->set($cacheKey, [
++      'routes' => $routes,
++      'policy_applied' => $policyApplied,
++      'active_issue_context_id' => $activeIssueContextId,
++    ], 300);
+   } catch (Throwable $e) {
+     error_log("[TRACE {$trace_id}] RouteService cache set failed: " . $e->getMessage());
+   }
+ 
+   http_response_code(200);
+-  echo json_encode(api_v1_ok(['routes' => $routes, 'sort' => $sort], $trace_id), JSON_UNESCAPED_UNICODE);
++  $payload = api_v1_ok(['routes' => $routes, 'sort' => $sort], $trace_id);
++  $payload['meta']['policy_applied'] = $policyApplied;
++  $payload['meta']['active_issue_context_id'] = $activeIssueContextId;
++  echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+   } catch (Throwable $e) {

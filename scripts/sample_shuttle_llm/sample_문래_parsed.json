@@ -1,0 +1,19 @@
+{
+  "success": true,
+  "district_name": "문래",
+  "first_bus_time": "06:00",
+  "last_bus_time": "22:00",
+  "routes": [
+    {
+      "route_label": "문래1(임시)",
+      "headway_min": "20",
+      "distance_km": 8.5,
+      "bus_count": null,
+      "run_count": null,
+      "stops": [
+        { "seq": 1, "raw_stop_name": "문래역", "stop_id": null },
+        { "seq": 2, "raw_stop_name": "영등포역", "stop_id": null }
+      ]
+    }
+  ]
+}

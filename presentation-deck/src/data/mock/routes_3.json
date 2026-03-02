@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "from_label": "서울역",
+  "to_label": "영등포역",
+  "from_coords": { "lat": 37.5547, "lng": 126.9708 },
+  "to_coords": { "lat": 37.5155, "lng": 126.9075 },
+  "routes": [
+    {
+      "route_type": "subway",
+      "est_min": 18,
+      "stops_summary": "지하철 4호선 8정거장",
+      "route_id": "1004",
+      "from_seq": 1,
+      "to_seq": 9
+    },
+    {
+      "route_type": "shuttle_temp",
+      "est_min": 22,
+      "stops_summary": "영등포 임시1번 5정거장",
+      "temp_route_id": "yeongdeungpo_1",
+      "route_label": "영등포 임시1번",
+      "from_seq": 1,
+      "to_seq": 6
+    },
+    {
+      "route_type": "bus",
+      "est_min": 35,
+      "stops_summary": "간선 501 12정거장",
+      "route_id": "501",
+      "from_seq": 2,
+      "to_seq": 14
+    }
+  ]
+}

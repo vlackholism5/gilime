@@ -1,0 +1,112 @@
+/**
+ * GILIME Design Tokens — 발표 덱
+ * 기준: docs/DESIGN_SYSTEM (05 토큰, 06 타이포, 07 스페이싱), docs/SOT/03_UIUX_BRAND_SYSTEM
+ * HEX/RGBA는 이 파일에만. 슬라이드·데모는 var(--token)만 사용.
+ * 라임 배경 시 흰색 글씨: --on-brand (gilime-lime-on-brand)
+ */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css");
+
+:root {
+  /* ===== 1. COLOR (05_DESIGN_TOKENS_SPEC + 01_tokens.css SSOT) ===== */
+  /* Brand — 라임 배경 시 흰색 글씨 사용 (--on-brand) */
+  --c-primary: #66d400;
+  --c-primary-press: #58bf00;
+  --c-primary-hover: #6dd40a;
+  --c-on-primary: #ffffff;
+  --c-primary-ring: rgba(102, 212, 0, 0.28);
+  --c-primary-border-soft: rgba(102, 212, 0, 0.55);
+  --c-primary-surface-soft: rgba(102, 212, 0, 0.11);
+
+  /* Neutral */
+  --c-bg: #f7f8f9;
+  --c-surface: #ffffff;
+  --c-surface-variant: #f2f4f5;
+  --c-text: #111111;
+  --c-text-muted: #666666;
+  --c-text-subtle: #8c8c8c;
+  --c-outline: #e5e7eb;
+  --c-line: #e5e7eb;
+
+  /* Status (05) */
+  --c-success: #16a34a;
+  --c-warning: #f59e0b;
+  --c-error: #dc2626;
+  --c-info: #2563eb;
+
+  /* Map accent (데모 지도 영역) */
+  --c-map-tint-start: #e8f5e9;
+  --c-map-tint-end: #c8e6c9;
+
+  /* Shadows (05 Material-lite) */
+  --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-sheet: 0 -4px 20px rgba(0, 0, 0, 0.08);
+
+  /* ===== 2. SPACING (07 — 4px grid) ===== */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 28px;
+  --sp-8: 32px;
+  --sp-9: 40px;
+  --sp-10: 48px;
+
+  /* ===== 3. RADIUS (05 + gilime-radius-tokens) ===== */
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-sheet: 24px;
+  --r-chip-lg: 22px;
+  --r-search: 28px;
+  --r-pill: 999px;
+  --r-button: var(--r-md);
+  --r-input: var(--r-search);
+
+  /* ===== 4. HEIGHT (05) ===== */
+  --h-input: 48px;
+  --h-chip: 32px;
+  --h-cta: 52px;
+  --sheet-handle-w: 44px;
+  --sheet-handle-h: 4px;
+
+  /* ===== 5. Z-INDEX (05) ===== */
+  --z-map: 1;
+  --z-overlay: 100;
+  --z-sheet: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+
+  /* Semantic aliases */
+  --brand: var(--c-primary);
+  --brand-press: var(--c-primary-press);
+  --brand-hover: var(--c-primary-hover);
+  --on-brand: var(--c-on-primary);
+  --bg: var(--c-bg);
+  --surface: var(--c-surface);
+  --text: var(--c-text);
+  --muted: var(--c-text-muted);
+  --outline: var(--c-outline);
+}
+
+/* ===== 6. TYPOGRAPHY (06_TYPOGRAPHY_SYSTEM) ===== */
+:root {
+  --tx-display: 700 28px/36px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tx-title-lg: 700 20px/28px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tx-title-md: 600 18px/26px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tx-title-sm: 700 16px/24px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tx-body-lg: 400 16px/24px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tx-body-md: 400 15px/22px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tx-body-sm: 400 14px/20px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tx-label: 500 13px/18px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tx-caption: 400 12px/16px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+body {
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: var(--text);
+  font: var(--tx-body-md);
+}

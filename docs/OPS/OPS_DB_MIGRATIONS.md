@@ -71,6 +71,25 @@ Get-Content sql\migrations\v0.8-01_graph_schema.sql | mysql -u root -p gilime_db
 | v0.8-12 | sql/seed/notices_seed.sql | 공지/이벤트 샘플 데이터 시드 |
 | v0.8-13 | sql/migrations/v0.8-13_create_issue_targets.sql | 이슈 기반 라우팅 정책 타겟 테이블 (block/penalty/boost) |
 | v0.8-13 | sql/validate/v0.8-13_validate_issue_targets.sql | issue_targets 정책/참조 무결성 검증 |
+| v0.9-01 | sql/migrations/v0.9-01_admin_lock.sql | Admin LOCK: issue_context_id string, issues.status ENUM, issue_targets UNIQUE(issue_context_id,target_type,target_id), shuttle_uploads, admin_audit_logs (SoT 15/16) |
+| v0.9-01 | sql/validate/v0.9-01_admin_lock_validate.sql | Admin LOCK 검증: issue_context_id/status/UNIQUE/shuttle_uploads/admin_audit_logs |
+| v2026-01 | sql/migrations/v2026-01_demo_routes_seed.sql | DX 데모용 고정 경로 시드 테이블 (demo_routes_seed) |
+| v2026 DX | sql/demo_seed/v2026_dx_demo_routes_seed_data.sql | 데모 경로 3건 시드 (양천구청역→여의도역, walk/shuttle/subway·bus) |
+
+---
+
+## v0.9-01: Admin LOCK enforcement (SoT 15/16)
+
+- **Purpose:** Enforce Admin API/UI LOCK at DB level (docs/SOT/15_ADMIN_API_MIN_SPEC.md, 16_ADMIN_UI_WIREFRAMES.md).
+- **Changes:**  
+  - **issues:** `issue_context_id` VARCHAR(64) UNIQUE NOT NULL; `status` ENUM('draft','approved','active','archived').  
+  - **issue_targets:** `issue_context_id` added; UNIQUE(issue_context_id, target_type, target_id).  
+  - **shuttle_uploads:** new table; status ENUM('uploaded','parsed','approved').  
+  - **admin_audit_logs:** new table (audit trail for Dashboard/GET /admin/audit).
+- **Prerequisites:** v0.8-03, v0.8-13 applied.
+- **Apply:** Run `sql/migrations/v0.9-01_admin_lock.sql` (DDL + backfill). Do **not** run the rollback block unless reverting.
+- **Validate:** Run `sql/validate/v0.9-01_admin_lock_validate.sql`. Expect: issues_null_context = 0, issues_blank_context = 0, no duplicate issue_context_id; status only draft/approved/active/archived; issue_targets no duplicate (issue_context_id, target_type, target_id); shuttle_uploads status only uploaded/parsed/approved; admin_audit_logs exists.
+- **Rollback:** See commented block at bottom of v0.9-01_admin_lock.sql (drop tables, drop columns/keys, revert issues.status).
 
 ---
 

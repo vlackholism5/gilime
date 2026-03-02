@@ -1,0 +1,101 @@
+/**
+ * Deck — reveal.js 슬라이드 레이아웃 + 데모 플레이어 영역
+ * GILIME 토큰(theme.css) 사용
+ */
+
+.reveal {
+  font: var(--tx-body-md);
+  color: var(--text);
+}
+
+.reveal h1,
+.reveal h2 {
+  color: var(--text);
+  font: var(--tx-title-lg);
+  margin-bottom: var(--sp-3);
+}
+
+.reveal h1 { font: var(--tx-display); }
+
+.reveal ul,
+.reveal ol {
+  margin-left: var(--sp-4);
+}
+
+.reveal li {
+  margin-bottom: var(--sp-2);
+}
+
+.reveal .deck-subtitle {
+  font: var(--tx-body-lg);
+  color: var(--muted);
+  margin-top: var(--sp-2);
+}
+
+.reveal .deck-meta {
+  font: var(--tx-caption);
+  color: var(--muted);
+  margin-top: var(--sp-2);
+}
+
+.reveal .deck-scenario {
+  text-align: left;
+  max-width: 90%;
+  margin: 0 auto;
+}
+
+.reveal code {
+  background: var(--c-outline-soft);
+  padding: 2px 6px;
+  border-radius: var(--r-sm);
+  font-size: 0.9em;
+}
+
+/* 데모 슬라이드: 기기 프레임 비율(9:16) */
+.demo-slide {
+  text-align: center;
+}
+
+.demo-slide .demo-player-container {
+  width: 280px;
+  max-width: 90vw;
+  height: 498px;
+  margin: var(--sp-2) auto;
+  background: var(--surface);
+  border-radius: var(--r-sheet);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+  position: relative;
+}
+
+.demo-slide .demo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+
+.demo-btn {
+  font: var(--tx-body-md);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-button);
+  border: none;
+  cursor: pointer;
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.demo-btn:hover {
+  background: var(--brand-press);
+}
+
+.demo-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.demo-step-indicator {
+  font: var(--tx-caption);
+  color: var(--muted);
+}

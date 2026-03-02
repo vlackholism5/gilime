@@ -1,0 +1,84 @@
+/**
+ * GILIME Design Tokens — 발표 덱 전용 (01_tokens.css + 02_typography 반영)
+ * HEX/RGBA는 이 파일에만. 슬라이드·데모는 var(--token)만 사용.
+ */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css");
+
+:root {
+  /* Brand */
+  --c-primary: #66d400;
+  --c-primary-press: #58bf00;
+  --c-on-primary: #ffffff;
+  --c-primary-ring: rgba(102,212,0,0.18);
+  --c-primary-border-soft: rgba(102,212,0,0.55);
+  --c-primary-surface-soft: rgba(102,212,0,0.11);
+
+  /* Surfaces */
+  --c-bg: #ffffff;
+  --c-surface: #ffffff;
+  --c-surface-variant: rgba(255,255,255,0.96);
+  --c-text: #111827;
+  --c-text-subtle: #6b7280;
+  --c-outline: #e5e7eb;
+  --c-outline-soft: rgba(229,231,235,0.70);
+
+  /* Feedback */
+  --c-error: #ff5a5a;
+  --c-warning: #ff9f43;
+
+  /* Shadows */
+  --shadow-1: 0 6px 18px rgba(0,0,0,0.08);
+  --shadow-2: 0 8px 24px rgba(0,0,0,0.08);
+  --shadow-sheet: 0 -10px 30px rgba(0,0,0,0.08);
+
+  /* Spacing (4px grid) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 16px;
+  --sp-4: 24px;
+  --sp-5: 32px;
+  --sp-6: 40px;
+
+  /* Radius */
+  --r-sm: 10px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-sheet: 24px;
+  --r-chip-lg: 22px;
+  --r-search: 28px;
+  --r-pill: 999px;
+  --r-button: var(--r-md);
+  --r-input: var(--r-search);
+
+  /* Heights */
+  --h-cta: 48px;
+  --h-chip: 32px;
+
+  /* Semantic */
+  --brand: var(--c-primary);
+  --brand-press: var(--c-primary-press);
+  --on-brand: var(--c-on-primary);
+  --bg: var(--c-bg);
+  --surface: var(--c-surface);
+  --text: var(--c-text);
+  --muted: var(--c-text-subtle);
+  --outline: var(--c-outline);
+}
+
+/* Typography (02_typography) */
+:root {
+  --tx-display: 700 28px/36px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tx-title-lg: 700 20px/28px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tx-title-md: 700 18px/26px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tx-title-sm: 700 16px/24px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tx-body-lg: 400 16px/24px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tx-body-md: 400 15px/22px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tx-body-sm: 400 14px/20px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --tx-caption: 400 12px/16px "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+body {
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: var(--text);
+  font: var(--tx-body-md);
+}

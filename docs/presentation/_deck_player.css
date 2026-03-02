@@ -1,0 +1,212 @@
+/**
+ * Deck Player — 16:9 슬라이드 플레이어
+ * 토큰: 01_tokens.css, 02_typography.css만 참조. hex/px 하드코딩 금지(레이아웃 고정 수치 제외).
+ */
+
+/* 플레이어 루트: 전체 뷰포트, 중앙 정렬, scale-fit letterbox */
+.deck-player {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  padding: var(--sp-3);
+}
+
+/* 16:9 슬라이드 캔버스 (기준 1280x720, 브라우저에 따라 scale-fit) */
+.deck-stage {
+  position: relative;
+  width: 100%;
+  max-width: 1280px;
+  aspect-ratio: 16 / 9;
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+}
+
+/* 슬라이드: 겹쳐 둔 뒤 .active만 표시. 본문(slide-body) + 푸터(slide-footer) 2행 그리드 */
+.deck-stage .slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
+  gap: var(--sp-5);
+  padding: var(--sp-5);
+  align-content: start;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.deck-stage .slide > .slide-body {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-5);
+  align-content: start;
+  overflow: auto;
+  min-height: 0;
+}
+
+.deck-stage .slide.single > .slide-body {
+  grid-template-columns: 1fr;
+}
+
+.deck-stage .slide.with-device > .slide-body {
+  grid-template-columns: minmax(0, 480px) 1fr;
+}
+
+.deck-stage .slide.active {
+  display: grid;
+}
+
+/* 슬라이드 푸터: 공통 문구 1줄. 토큰만 사용 */
+.deck-stage .slide > .slide-footer {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  border-top: 1px solid var(--outline-soft, var(--outline));
+  margin-top: var(--sp-2);
+  flex-shrink: 0;
+  background: var(--surface);
+}
+
+.slide-footer .footer-common {
+  font: var(--tx-caption);
+  color: var(--muted);
+  margin: 0;
+  text-align: center;
+}
+
+.slide-footer .footer-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  align-items: center;
+}
+
+.slide-footer .badge-footer {
+  display: inline-block;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  font: var(--tx-caption);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--outline);
+}
+
+.slide-footer .footer-note {
+  font: var(--tx-caption);
+  color: var(--muted);
+  margin: 0;
+  text-align: right;
+  max-width: 60%;
+}
+
+/* Sources 블록 — 슬라이드별 출처/시드/가설 표기 */
+.sources {
+  border: 1px solid var(--outline);
+  background: var(--surface-weak, var(--c-surface-variant, var(--surface)));
+  border-radius: var(--r-lg);
+  padding: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+.sources .label {
+  font: var(--tx-caption);
+  color: var(--muted);
+  margin: 0 0 var(--sp-1);
+}
+.sources ul {
+  margin: 0;
+  padding-left: var(--sp-3);
+  font: var(--tx-caption);
+  color: var(--text);
+}
+.sources li { margin-bottom: var(--sp-1); }
+.sources li:last-child { margin-bottom: 0; }
+
+/* 데모 시드 데이터 요약 박스(소형) — 슬라이드 본문 내 사용, 토큰만 */
+.seed-summary-box {
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  font: var(--tx-caption);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  margin-top: var(--sp-2);
+}
+.seed-summary-box .seed-summary-title { font: var(--tx-caption); font-weight: 700; margin: 0 0 var(--sp-1); color: var(--text); }
+.seed-summary-box p { margin: 0 0 var(--sp-1); }
+.seed-summary-box p:last-child { margin-bottom: 0; }
+
+/* UI 바: 이전/다음 + 카운터 (토큰 기반) */
+.deck-ui {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 1280px;
+  margin-top: var(--sp-3);
+  padding: 0 var(--sp-2);
+}
+
+.deck-nav {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.deck-prev,
+.deck-next {
+  min-height: var(--h-cta);
+  min-width: var(--h-cta);
+  padding: 0 var(--sp-3);
+  font: var(--tx-body-md);
+  font-family: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--r-button);
+  cursor: pointer;
+}
+
+.deck-prev:hover,
+.deck-next:hover {
+  background: var(--surface-weak, var(--c-surface-variant));
+}
+
+.deck-prev:focus-visible,
+.deck-next:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: var(--sp-1);
+}
+
+.deck-counter {
+  font: var(--tx-caption);
+  color: var(--muted);
+}
+
+/* 터치/클릭: 좌우 탭 영역 (선택) — 스테이지 좌 20% / 우 20% */
+.deck-stage .deck-tap-prev,
+.deck-stage .deck-tap-next {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 20%;
+  z-index: 10;
+  cursor: pointer;
+}
+
+.deck-stage .deck-tap-prev {
+  left: 0;
+}
+
+.deck-stage .deck-tap-next {
+  right: 0;
+}

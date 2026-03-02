@@ -1,0 +1,321 @@
+/**
+ * 데모 기기 내부 UI — GILIME 토큰 기반
+ * .demo-device-inner, .demo-map-area, .demo-sheet, .demo-issue-card 등
+ */
+.demo-device-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: var(--bg);
+}
+
+.demo-map-area {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 45%;
+  background: linear-gradient(180deg, #e8f5e9 0%, #c8e6c9 100%);
+}
+
+.demo-top {
+  position: absolute;
+  top: var(--sp-2);
+  left: var(--sp-2);
+  right: var(--sp-2);
+  z-index: 2;
+}
+
+.demo-searchbar-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  background: var(--surface);
+  border-radius: var(--r-input);
+  padding: var(--sp-2) var(--sp-3);
+  box-shadow: var(--shadow-1);
+  margin-bottom: var(--sp-2);
+}
+
+.demo-search-pill {
+  flex: 1;
+  font: var(--tx-body-sm);
+  color: var(--muted);
+}
+
+.demo-cta-icon,
+.demo-locate {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+}
+
+.demo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.demo-chip {
+  font: var(--tx-caption);
+  padding: 4px 10px;
+  border-radius: var(--r-chip-lg);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--outline);
+}
+
+.demo-chip-active {
+  background: var(--brand);
+  color: var(--on-brand);
+  border-color: var(--brand);
+}
+
+.demo-sheet {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 55%;
+  background: var(--surface);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  box-shadow: var(--shadow-sheet);
+  padding: var(--sp-2) var(--sp-3);
+  overflow-y: auto;
+}
+
+.demo-sheet-handle {
+  width: 44px;
+  height: 4px;
+  background: var(--outline);
+  border-radius: 2px;
+  margin: 0 auto var(--sp-2);
+}
+
+.demo-sheet-tabs {
+  display: flex;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-2);
+}
+
+.demo-sheet-tab {
+  font: var(--tx-body-sm);
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  border-radius: var(--r-button);
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.demo-sheet-tab.active {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.demo-section-title {
+  font: var(--tx-title-sm);
+  margin: 0 0 var(--sp-2);
+}
+
+.demo-issue-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.demo-issue-card {
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--r-md);
+  padding: var(--sp-2) var(--sp-3);
+  font: var(--tx-body-sm);
+}
+
+.demo-issue-card-title {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.demo-issue-tag {
+  font: var(--tx-caption);
+  color: var(--brand);
+}
+
+.demo-cta-banner {
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  border: none;
+  border-radius: var(--r-button);
+  background: var(--brand);
+  color: var(--on-brand);
+  font: var(--tx-body-md);
+  cursor: pointer;
+}
+
+/* Overlay */
+.demo-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: flex-end;
+  z-index: 10;
+}
+
+.demo-overlay-inner {
+  width: 100%;
+  max-height: 85%;
+  background: var(--surface);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  padding: var(--sp-3);
+  overflow-y: auto;
+}
+
+.demo-overlay-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--sp-2);
+}
+
+.demo-overlay-pill {
+  font: var(--tx-body-sm);
+  color: var(--muted);
+}
+
+.demo-overlay-close {
+  font: var(--tx-body-sm);
+  border: none;
+  background: transparent;
+  color: var(--brand);
+  cursor: pointer;
+}
+
+.demo-overlay-tabs {
+  display: flex;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.demo-overlay-tab {
+  font: var(--tx-body-sm);
+  color: var(--muted);
+}
+
+.demo-overlay-tab.active {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.demo-overlay-hint {
+  font: var(--tx-caption);
+  color: var(--muted);
+  margin-bottom: var(--sp-3);
+}
+
+.demo-route-block {
+  margin-top: var(--sp-2);
+}
+
+.demo-route-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--outline);
+}
+
+.demo-route-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.demo-route-dot-from { background: #22c55e; }
+.demo-route-dot-to { background: #ef4444; }
+
+.demo-route-label {
+  font: var(--tx-body-md);
+  color: var(--text);
+}
+
+.demo-route-option {
+  display: block;
+  font: var(--tx-body-sm);
+  margin: var(--sp-2) 0;
+}
+
+.demo-route-search-btn {
+  width: 100%;
+  padding: var(--sp-2) var(--sp-4);
+  margin-top: var(--sp-2);
+  border: none;
+  border-radius: var(--r-button);
+  background: var(--brand);
+  color: var(--on-brand);
+  font: var(--tx-body-md);
+  cursor: pointer;
+}
+
+/* Result */
+.demo-result-od {
+  font: var(--tx-body-md);
+  margin-bottom: var(--sp-2);
+}
+
+.demo-route-result-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.demo-route-result-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--outline);
+  font: var(--tx-body-sm);
+}
+
+.demo-route-result-rank {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand);
+  color: var(--on-brand);
+  border-radius: 50%;
+  font-weight: 600;
+}
+
+.demo-route-result-type {
+  font-weight: 600;
+}
+
+.demo-route-result-time {
+  color: var(--muted);
+}
+
+.demo-route-result-summary {
+  width: 100%;
+  font: var(--tx-caption);
+  color: var(--muted);
+}
+
+.demo-error {
+  padding: var(--sp-4);
+  color: var(--c-error);
+  font: var(--tx-body-sm);
+}

@@ -54,3 +54,53 @@ public/uploads/*.pdf
 public/uploads/*.tmp
 
 composer.phar
+# temp backups
+_TMP_UNTRACKED/
+_TMP_UNTRACKED.zip
+
+# ---- local generated / artifacts ----
+logs/
+*.log
+
+# ---- zip / archives ----
+*.zip
+
+# ---- local cursor rules ----
+.cursor/
+
+# ---- big raw data ----
+data/raw/seoul_subway_station_geo_master/
+data.zip
+
+# ---- presentation artifacts ----
+presentation-deck/
+public/presentation/
+
+# dependencies
+node_modules/
+**/node_modules/
+
+# build artifacts (선택)
+dist/
+**/dist/
+build/
+**/build/
+
+# local env
+.env
+.env.*
+# presentation screenshots (avoid leaking secrets)
+public/presentation/screenshots/
+
+
+# presentation screenshots (avoid leaking secrets)
+public/presentation/screenshots/
+
+
+# node_modules
+**/node_modules/
+
+
+# temp zips
+docs/_temp_unused_docs/zips_root/*.zip
+

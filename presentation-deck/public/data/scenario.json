@@ -1,0 +1,31 @@
+{
+  "version": "1.0",
+  "scenarios": [
+    {
+      "id": "route_search",
+      "screenId": "Home",
+      "title": "경로 검색 데모",
+      "steps": [
+        {
+          "id": "r0",
+          "label": "홈 화면",
+          "action": "render",
+          "screen": "Home",
+          "animation": "fadeIn",
+          "delay": 0,
+          "devNote": "홈 Screen 렌더. mock 없음. fadeIn"
+        },
+        {
+          "id": "r1",
+          "label": "경로 검색 결과",
+          "action": "render",
+          "screen": "Result",
+          "dataRef": "mock/routes_3.json",
+          "animation": "listStaggerIn",
+          "delay": 200,
+          "devNote": "Result Screen. dataRef → routes_3.json. listStaggerIn + overshoot"
+        }
+      ]
+    }
+  ]
+}

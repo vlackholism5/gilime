@@ -1,0 +1,90 @@
+{
+  "version": "1.0",
+  "scenarios": [
+    {
+      "id": "home_flow",
+      "screenId": "home",
+      "title": "홈 → 이슈 → 검색 진입",
+      "steps": [
+        {
+          "id": "s1",
+          "label": "홈 초기: 지도 + 검색창 + 시트 half",
+          "action": "render",
+          "screen": "Home",
+          "dataRef": "mock/issues.json",
+          "animation": "fadeIn"
+        },
+        {
+          "id": "s2",
+          "label": "이슈 카드 표시",
+          "action": "render",
+          "screen": "Home",
+          "dataRef": "mock/issues.json",
+          "animation": "listStaggerIn"
+        },
+        {
+          "id": "s3",
+          "label": "검색 버튼 클릭 → 오버레이 열기",
+          "action": "transition",
+          "screen": "SearchOverlay",
+          "animation": "overlayOpen"
+        },
+        {
+          "id": "s4",
+          "label": "오버레이: 출발/도착 입력 준비",
+          "action": "render",
+          "screen": "SearchOverlay",
+          "animation": "fadeIn"
+        }
+      ]
+    },
+    {
+      "id": "route_search",
+      "screenId": "SearchOverlay",
+      "title": "경로 검색",
+      "steps": [
+        {
+          "id": "r0",
+          "label": "검색 오버레이 표시",
+          "action": "render",
+          "screen": "SearchOverlay",
+          "animation": "fadeIn"
+        },
+        {
+          "id": "r1",
+          "label": "출발지 입력: 서울역",
+          "action": "type",
+          "screen": "SearchOverlay",
+          "target": ".demo-route-from",
+          "value": "서울역",
+          "animation": "cursorType"
+        },
+        {
+          "id": "r2",
+          "label": "도착지 입력: 영등포역",
+          "action": "type",
+          "screen": "SearchOverlay",
+          "target": ".demo-route-to",
+          "value": "영등포역",
+          "animation": "cursorType"
+        },
+        {
+          "id": "r3",
+          "label": "경로 검색 클릭",
+          "action": "click",
+          "screen": "SearchOverlay",
+          "target": ".demo-route-search-btn",
+          "animation": "buttonPress"
+        },
+        {
+          "id": "r4",
+          "label": "결과 화면 렌더",
+          "action": "render",
+          "screen": "RouteResult",
+          "dataRef": "mock/routes_3.json",
+          "animation": "listStaggerIn"
+        }
+      ]
+    }
+  ]
+}
