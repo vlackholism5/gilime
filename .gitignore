@@ -1,6 +1,7 @@
 # =========================================================
-# GILIME — Token Safety & Operational Data Isolation v1.0
+# GILIME — Token Safety & Operational Data Isolation v1.1
 # =========================================================
+
 
 # ---------------------------------------------------------
 # 1. Large data isolation (절대 Git 추적 금지)
@@ -17,6 +18,11 @@
 /data/derived/
 /data/generated/
 
+# Big raw subway data
+/data/raw/seoul_subway_station_geo_master/
+data.zip
+
+
 # ---------------------------------------------------------
 # 2. Allow small dev sample + folder structure 유지
 # ---------------------------------------------------------
@@ -25,19 +31,23 @@
 !/data/**/.gitkeep
 !/data/**/README.md
 
+
 # ---------------------------------------------------------
 # 3. Local secrets / environment (절대 커밋 금지)
 # ---------------------------------------------------------
 
 .env
+.env.*
 .env.local
+
 /app/inc/config/config.local.php
 /app/inc/config/*.local.php
 app/inc/config.safe.php
-*.log
 
-# Aiven verify runner output (로컬 실행 결과)
+*.log
+logs/
 logs/verify_latest.md
+
 
 # ---------------------------------------------------------
 # 4. Composer / vendor
@@ -45,6 +55,8 @@ logs/verify_latest.md
 
 vendor/
 composer.lock
+composer.phar
+
 
 # ---------------------------------------------------------
 # 5. Uploaded files (이중 안전장치)
@@ -53,54 +65,42 @@ composer.lock
 public/uploads/*.pdf
 public/uploads/*.tmp
 
-composer.phar
-# temp backups
+
+# ---------------------------------------------------------
+# 6. Temporary / backups
+# ---------------------------------------------------------
+
 _TMP_UNTRACKED/
 _TMP_UNTRACKED.zip
 
-# ---- local generated / artifacts ----
-logs/
-*.log
-
-# ---- zip / archives ----
 *.zip
+docs/_temp_unused_docs/zips_root/*.zip
 
-# ---- local cursor rules ----
+
+# ---------------------------------------------------------
+# 7. Cursor / Local tooling
+# ---------------------------------------------------------
+
 .cursor/
 
-# ---- big raw data ----
-data/raw/seoul_subway_station_geo_master/
-data.zip
 
-# ---- presentation artifacts ----
+# ---------------------------------------------------------
+# 8. Presentation artifacts (배포 불필요 산출물)
+# ---------------------------------------------------------
+
 presentation-deck/
 public/presentation/
+public/presentation/screenshots/
 
-# dependencies
+
+# ---------------------------------------------------------
+# 9. Node / build artifacts
+# ---------------------------------------------------------
+
 node_modules/
 **/node_modules/
 
-# build artifacts (선택)
 dist/
 **/dist/
 build/
 **/build/
-
-# local env
-.env
-.env.*
-# presentation screenshots (avoid leaking secrets)
-public/presentation/screenshots/
-
-
-# presentation screenshots (avoid leaking secrets)
-public/presentation/screenshots/
-
-
-# node_modules
-**/node_modules/
-
-
-# temp zips
-docs/_temp_unused_docs/zips_root/*.zip
-
